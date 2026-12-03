@@ -1,3 +1,5 @@
+import sys
+sys.dont_write_bytecode = True  # keep __pycache__ out of the skill folder
 """Unit tests for layout_audit.py (stdlib unittest).
 
 Run from the repo root:  python3 -m unittest discover -s tests -v

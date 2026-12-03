@@ -1,6 +1,7 @@
 ---
 name: level-composition
 description: Use when placing, arranging or moving objects, props, furniture, puzzles or rooms in a 3D or VR scene (Unity, Blender, Godot, Unreal, three.js or any engine), when writing code or tool calls that set object positions or rotations, and when reviewing a level layout or screenshot for alignment. Gives a placement workflow (focal axis, mirrored pairs, grid and rotation snapping, rows, heights), numeric defaults, VR comfort ranges, puzzle readability rules, and a stdlib Python audit that measures off-axis, unmirrored, unevenly spaced, off-grid and unsnapped objects and writes a corrected transform file.
+allowed-tools: Read, Grep, Glob
 ---
 
 # Level composition

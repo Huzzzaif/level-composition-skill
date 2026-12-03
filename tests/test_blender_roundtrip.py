@@ -1,3 +1,5 @@
+import sys
+sys.dont_write_bytecode = True  # keep __pycache__ out of the skill folder
 """Round trip through the Blender adapter in headless Blender.
 
 Skipped unless Blender is found: set BLENDER=/path/to/blender or put
