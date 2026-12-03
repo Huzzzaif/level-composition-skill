@@ -1,0 +1,14 @@
+{
+  "name": "huzzzaif-level-composition",
+  "description": "The level-composition skill as a plugin",
+  "owner": {
+    "name": "Huzaif Khan"
+  },
+  "plugins": [
+    {
+      "name": "level-composition",
+      "source": "./",
+      "description": "Deliberate object placement for 3D and VR levels, with a layout audit"
+    }
+  ]
+}

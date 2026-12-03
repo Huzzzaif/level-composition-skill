@@ -1,0 +1,903 @@
+#!/usr/bin/env python3
+"""Audit a 3D level layout for composition errors and suggest exact fixes.
+
+Reads a scene export in the level-composition/1 JSON format (see
+references/scene-format.md), checks it against the declared focal axis, grid
+and rotation step, and writes:
+
+  report.md / report.json   findings with deltas in cm and degrees
+  layout.svg                top-down plan with axis, grid and violations (--svg)
+  fixed JSON                corrected transforms for an engine adapter (--fix)
+
+Python standard library only; tested on Python 3.11 and 3.15. Exit code is
+0, or 2 with --strict when there are findings.
+
+Usage:
+  python3 layout_audit.py scene.json --out audit/ --svg --fix scene.fixed.json
+"""
+
+import argparse
+import copy
+import json
+import math
+import os
+import sys
+
+FORMAT = "level-composition/1"
+
+# Per-engine conventions. "horiz" are the two world indices of the floor plane,
+# "up" the vertical index, "yaw" the Euler component that turns an upright
+# object, and heading(fa, fb) converts a floor-plane direction into the yaw
+# value that makes the object's front point along it.
+FRAMES = {
+    # Blender: Z up, right-handed, object front taken as local +Y.
+    "blender": {"up": 2, "horiz": (0, 1), "yaw": 2,
+                "heading": lambda fa, fb: math.degrees(math.atan2(-fa, fb))},
+    # Unity: Y up, left-handed, front is local +Z (transform.forward).
+    "unity": {"up": 1, "horiz": (0, 2), "yaw": 1,
+              "heading": lambda fa, fb: math.degrees(math.atan2(fa, fb))},
+    # Godot 4: Y up, right-handed, front is local -Z.
+    "godot": {"up": 1, "horiz": (0, 2), "yaw": 1,
+              "heading": lambda fa, fb: math.degrees(math.atan2(-fa, -fb))},
+}
+
+DEFAULTS = {
+    "grid": 0.25,            # metres, floor-plane snap
+    "rotation_step": 15.0,   # degrees
+    "tolerance": {
+        "position": 0.01,    # metres (1 cm)
+        "rotation": 0.5,     # degrees
+        "spacing": 0.02,     # fraction of the mean gap (2 %)
+    },
+    "hero_view_max_deg": 15.0,
+    "interact_height": [0.8, 1.4],  # metres above the floor, standing VR
+}
+
+AXIS_ROLES = ("hero", "axis")
+
+
+def wrap180(a):
+    """Wrap an angle in degrees to (-180, 180]."""
+    a = math.fmod(a, 360.0)
+    if a <= -180.0:
+        a += 360.0
+    elif a > 180.0:
+        a -= 360.0
+    return a
+
+
+def snap(value, step):
+    if step <= 0:
+        return value
+    # round() is symmetric around zero, so mirrored pairs stay mirrored.
+    return round(value / step) * step
+
+
+def median(values):
+    s = sorted(values)
+    n = len(s)
+    if n == 0:
+        raise ValueError("median of empty list")
+    mid = n // 2
+    return s[mid] if n % 2 else 0.5 * (s[mid - 1] + s[mid])
+
+
+def r6(x):
+    return round(x + 0.0, 6)
+
+
+class Item(object):
+    """One object, held in the axis frame: u lateral, v forward, h up."""
+
+    def __init__(self, raw, index):
+        self.raw = raw
+        self.index = index
+        self.id = str(raw.get("id") or raw.get("name") or "object_%d" % index)
+        self.name = str(raw.get("name") or self.id)
+        tags = raw.get("tags") or {}
+        self.tags = tags
+        self.role = tags.get("role")
+        self.pair = tags.get("pair")
+        self.row = tags.get("row")
+        self.level = tags.get("level")
+        self.free = bool(tags.get("free", False))
+        self.asymmetric = tags.get("asymmetric")
+        self.use_grid = tags.get("grid", True) not in (False, 0, "false") and not self.free
+        self.snap_rotation = not self.free and not tags.get("free_rotation", False)
+        self.mirror_yaw = tags.get("mirror_yaw", True) is not False
+        self.interact = bool(tags.get("interact", False))
+        self.u = self.v = self.h = 0.0
+        self.yaw = 0.0          # relative to the axis heading
+        self.other_rot = {}     # non-yaw Euler components, absolute degrees
+        self.start = None       # (u, v, h, yaw) snapshot before fixing
+
+    def state(self):
+        return (self.u, self.v, self.h, self.yaw)
+
+
+class Scene(object):
+    def __init__(self, doc):
+        if doc.get("format") not in (None, FORMAT):
+            raise ValueError("unsupported format %r" % doc.get("format"))
+        self.doc = doc
+        frame_name = doc.get("frame", "blender")
+        if frame_name not in FRAMES:
+            raise ValueError("unknown frame %r (expected one of %s)"
+                             % (frame_name, ", ".join(sorted(FRAMES))))
+        self.frame_name = frame_name
+        self.frame = FRAMES[frame_name]
+        lay = doc.get("layout") or {}
+        self.origin = [float(c) for c in lay.get("origin", [0.0, 0.0, 0.0])]
+        a, b = self.frame["horiz"]
+        fwd = lay.get("forward")
+        if fwd is None:
+            fwd = [0.0, 0.0, 0.0]
+            fwd[b] = 1.0 if frame_name != "godot" else -1.0
+        fa, fb = float(fwd[a]), float(fwd[b])
+        n = math.hypot(fa, fb)
+        if n < 1e-9:
+            raise ValueError("layout.forward has no floor-plane component")
+        self.fwd = (fa / n, fb / n)
+        self.right = (self.fwd[1], -self.fwd[0])
+        self.axis_heading = self.frame["heading"](self.fwd[0], self.fwd[1])
+        self.grid = float(lay.get("grid", DEFAULTS["grid"]))
+        self.rot_step = float(lay.get("rotation_step", DEFAULTS["rotation_step"]))
+        tol = dict(DEFAULTS["tolerance"])
+        tol.update(lay.get("tolerance") or {})
+        self.tol_pos = float(tol["position"])
+        self.tol_rot = float(tol["rotation"])
+        self.tol_spacing = float(tol["spacing"])
+        self.hero_view_max = float(lay.get("hero_view_max_deg",
+                                           DEFAULTS["hero_view_max_deg"]))
+        self.interact_height = lay.get("interact_height",
+                                       DEFAULTS["interact_height"])
+        arr = doc.get("arrival")
+        self.arrival = None
+        if arr and arr.get("position") is not None:
+            pu, pv, ph = self.to_frame(arr["position"])
+            self.arrival = {"u": pu, "v": pv, "h": ph}
+            af = arr.get("forward")
+            if af is not None and math.hypot(af[a], af[b]) > 1e-9:
+                fa2, fb2 = af[a], af[b]
+                n2 = math.hypot(fa2, fb2)
+                du = (fa2 * self.right[0] + fb2 * self.right[1]) / n2
+                dv = (fa2 * self.fwd[0] + fb2 * self.fwd[1]) / n2
+                self.arrival["dir"] = (du, dv)
+            else:
+                self.arrival["dir"] = (0.0, 1.0)
+        self.items = []
+        for i, raw in enumerate(doc.get("objects") or []):
+            it = Item(raw, i)
+            it.u, it.v, it.h = self.to_frame(raw.get("position", [0, 0, 0]))
+            rot = [float(c) for c in raw.get("rotation", [0, 0, 0])]
+            yi = self.frame["yaw"]
+            it.yaw = wrap180(rot[yi] - self.axis_heading)
+            it.other_rot = dict((k, rot[k]) for k in range(3) if k != yi)
+            it.start = it.state()
+            it.start_rot = dict(it.other_rot)
+            self.items.append(it)
+        ids = [it.id for it in self.items]
+        dupes = sorted(set(x for x in ids if ids.count(x) > 1))
+        if dupes:
+            raise ValueError("object ids must be unique; duplicated: %s"
+                             % ", ".join(dupes))
+
+    # --- coordinate conversion -------------------------------------------
+    def to_frame(self, p):
+        a, b = self.frame["horiz"]
+        up = self.frame["up"]
+        da = float(p[a]) - self.origin[a]
+        db = float(p[b]) - self.origin[b]
+        u = da * self.right[0] + db * self.right[1]
+        v = da * self.fwd[0] + db * self.fwd[1]
+        h = float(p[up]) - self.origin[up]
+        return u, v, h
+
+    def to_world(self, u, v, h):
+        a, b = self.frame["horiz"]
+        up = self.frame["up"]
+        p = [0.0, 0.0, 0.0]
+        p[a] = self.origin[a] + u * self.right[0] + v * self.fwd[0]
+        p[b] = self.origin[b] + u * self.right[1] + v * self.fwd[1]
+        p[up] = self.origin[up] + h
+        return p
+
+    def world_rotation(self, it):
+        rot = [0.0, 0.0, 0.0]
+        for k, val in it.other_rot.items():
+            rot[k] = val
+        rot[self.frame["yaw"]] = wrap180(it.yaw + self.axis_heading)
+        return rot
+
+
+# ---------------------------------------------------------------------------
+# Rules. Each rule changes item state toward the fix and returns findings.
+# ---------------------------------------------------------------------------
+
+def _finding(rule, it, message, before, after, severity="error"):
+    du = after[0] - before[0]
+    dv = after[1] - before[1]
+    dh = after[2] - before[2]
+    dyaw = wrap180(after[3] - before[3])
+    return {
+        "rule": rule,
+        "object": it.id,
+        "name": it.name,
+        "severity": severity,
+        "message": message,
+        "delta": {"lateral_cm": r6(du * 100), "forward_cm": r6(dv * 100),
+                  "up_cm": r6(dh * 100), "yaw_deg": r6(dyaw)},
+    }
+
+
+def _advice(rule, obj_id, name, message):
+    return {"rule": rule, "object": obj_id, "name": name,
+            "severity": "advice", "message": message, "delta": None}
+
+
+def _constrained(it):
+    return it.asymmetric is None
+
+
+def rule_axis(sc):
+    out = []
+    for it in sc.items:
+        if it.role not in AXIS_ROLES or not _constrained(it):
+            continue
+        before = it.state()
+        if abs(it.u) > sc.tol_pos:
+            it.u = 0.0
+            out.append(_finding("off_axis", it,
+                                "%s is %.1f cm %s of the focal axis"
+                                % (it.name, abs(before[0]) * 100,
+                                   "right" if before[0] > 0 else "left"),
+                                before, it.state()))
+        if it.snap_rotation:
+            target = snap(it.yaw, 90.0)
+            if abs(wrap180(it.yaw - target)) > sc.tol_rot:
+                b2 = it.state()
+                it.yaw = wrap180(target)
+                out.append(_finding("not_square_to_axis", it,
+                                    "%s is turned %.1f deg away from the axis"
+                                    % (it.name, wrap180(b2[3] - target)),
+                                    b2, it.state()))
+    return out
+
+
+def _row_layout(members):
+    """Return ('u'|'v') for the coordinate the row runs along."""
+    us = [m.u for m in members]
+    vs = [m.v for m in members]
+    return "v" if (max(vs) - min(vs)) >= (max(us) - min(us)) else "u"
+
+
+def rule_rows(sc):
+    out = []
+    groups = {}
+    for it in sc.items:
+        if it.row is not None and _constrained(it):
+            groups.setdefault(it.row, []).append(it)
+    for rid in sorted(groups, key=str):
+        members = groups[rid]
+        if len(members) < 2:
+            continue
+        along = _row_layout(members)
+        perp = "u" if along == "v" else "v"
+        members.sort(key=lambda m: getattr(m, along))
+        # 1. collinear: the perpendicular coordinate should agree
+        s_target = median([getattr(m, perp) for m in members])
+        for m in members:
+            offset = getattr(m, perp) - s_target
+            if abs(offset) > sc.tol_pos:
+                before = m.state()
+                setattr(m, perp, s_target)
+                out.append(_finding("row_misaligned", m,
+                                    "%s sits %.1f cm out of line with row '%s'"
+                                    % (m.name, abs(offset) * 100, rid),
+                                    before, m.state()))
+        # 2. equal spacing
+        if len(members) >= 3:
+            t0 = getattr(members[0], along)
+            t1 = getattr(members[-1], along)
+            gap = (t1 - t0) / (len(members) - 1)
+            gaps = [getattr(members[i + 1], along) - getattr(members[i], along)
+                    for i in range(len(members) - 1)]
+            worst = max(abs(g - gap) for g in gaps)
+            if gap > 1e-9 and worst / gap > sc.tol_spacing:
+                gap_txt = ", ".join("%.3f" % g for g in gaps)
+                for i, m in enumerate(members):
+                    target = t0 + i * gap
+                    if abs(getattr(m, along) - target) > 1e-9:
+                        before = m.state()
+                        setattr(m, along, target)
+                        out.append(_finding(
+                            "uneven_spacing", m,
+                            "row '%s' gaps are [%s] m (worst %.1f%% off the "
+                            "%.3f m mean); %s moved to even spacing"
+                            % (rid, gap_txt, 100 * worst / gap, gap, m.name),
+                            before, m.state()))
+        # 3. same height
+        out.extend(_equalise_height(sc, members, "row '%s'" % rid))
+        # 4. same rotation
+        y_target = median([m.yaw for m in members])
+        for m in members:
+            if m.snap_rotation and abs(wrap180(m.yaw - y_target)) > sc.tol_rot:
+                before = m.state()
+                m.yaw = y_target
+                out.append(_finding("row_rotation_mismatch", m,
+                                    "%s is turned %.1f deg relative to row '%s'"
+                                    % (m.name, wrap180(before[3] - y_target), rid),
+                                    before, m.state()))
+    return out
+
+
+def _cleanliness(sc, it):
+    """How many of an item's values already sit on the declared steps."""
+    score = 0
+    for val in (it.u, it.v):
+        if abs(val - snap(val, sc.grid)) <= 1e-6:
+            score += 1
+    if abs(wrap180(it.yaw - snap(it.yaw, sc.rot_step))) <= 1e-6:
+        score += 1
+    if abs(it.h - snap(it.h, 0.01)) <= 1e-6:
+        score += 1
+    return score
+
+
+def _equalise_height(sc, members, label):
+    out = []
+    if len(members) < 2:
+        return out
+    hs = [m.h for m in members]
+    if max(hs) - min(hs) <= sc.tol_pos:
+        return out
+    if len(members) == 2:
+        a, b = members
+        ca, cb = _cleanliness(sc, a), _cleanliness(sc, b)
+        target = a.h if ca > cb else b.h if cb > ca else 0.5 * (a.h + b.h)
+    else:
+        target = median(hs)
+    for m in members:
+        if abs(m.h - target) > sc.tol_pos:
+            before = m.state()
+            m.h = target
+            out.append(_finding("height_mismatch", m,
+                                "%s is %.1f cm %s than the rest of %s"
+                                % (m.name, abs(before[2] - target) * 100,
+                                   "higher" if before[2] > target else "lower",
+                                   label), before, m.state()))
+    return out
+
+
+def rule_levels(sc):
+    out = []
+    groups = {}
+    for it in sc.items:
+        if it.level is not None and _constrained(it):
+            groups.setdefault(it.level, []).append(it)
+    for lid in sorted(groups, key=str):
+        out.extend(_equalise_height(sc, groups[lid], "level group '%s'" % lid))
+    return out
+
+
+def rule_pairs(sc, advice):
+    out = []
+    groups = {}
+    for it in sc.items:
+        if it.pair is not None and _constrained(it):
+            groups.setdefault(it.pair, []).append(it)
+    for pid in sorted(groups, key=str):
+        members = groups[pid]
+        if len(members) != 2:
+            advice.append(_advice("pair_count", None, str(pid),
+                                  "pair '%s' has %d members; a mirror pair needs 2"
+                                  % (pid, len(members))))
+            continue
+        a, b = sorted(members, key=lambda m: m.u)  # a on the left
+        mismatch = (abs(a.u + b.u) > sc.tol_pos or abs(a.v - b.v) > sc.tol_pos
+                    or abs(a.h - b.h) > sc.tol_pos)
+        yaw_bad = (a.mirror_yaw and b.mirror_yaw and
+                   abs(wrap180(a.yaw + b.yaw)) > sc.tol_rot)
+        if not (mismatch or yaw_bad):
+            continue
+        # Reference member: an explicit anchor tag, then the member whose
+        # values already sit on the grid/rotation steps, then file order.
+        ka = (1 if a.tags.get("anchor") else 0, _cleanliness(sc, a), -a.index)
+        kb = (1 if b.tags.get("anchor") else 0, _cleanliness(sc, b), -b.index)
+        ref, other = (a, b) if ka > kb else (b, a)
+        targets = {other: (-ref.u, ref.v, ref.h, -ref.yaw)}
+        partner = {a: b, b: a}
+        for m, (tu, tv, th, ty) in targets.items():
+            before = m.state()
+            m.u, m.v, m.h = tu, tv, th
+            if m.mirror_yaw and partner[m].mirror_yaw:
+                m.yaw = wrap180(ty)
+            if max(abs(m.u - before[0]), abs(m.v - before[1]),
+                   abs(m.h - before[2])) <= 1e-9 and \
+                    abs(wrap180(m.yaw - before[3])) <= 1e-9:
+                continue
+            out.append(_finding("mirror_mismatch", m,
+                                "%s does not mirror %s across the axis"
+                                % (m.name, partner[m].name),
+                                before, m.state()))
+    return out
+
+
+def _grid_shift(sc, val):
+    return snap(val, sc.grid) - val
+
+
+def rule_grid(sc):
+    out = []
+    if sc.grid <= 0:
+        return out
+    moved = set()
+    # Rows move as a unit so that their spacing survives the snap.
+    groups = {}
+    for it in sc.items:
+        if it.row is not None and _constrained(it) and it.use_grid:
+            groups.setdefault(it.row, []).append(it)
+    for rid, members in groups.items():
+        if len(members) < 2:
+            continue
+        members.sort(key=lambda m: (m.v, m.u))
+        first = members[0]
+        du = _grid_shift(sc, first.u)
+        dv = _grid_shift(sc, first.v)
+        if abs(du) > sc.tol_pos or abs(dv) > sc.tol_pos:
+            for m in members:
+                before = m.state()
+                m.u += du
+                m.v += dv
+                out.append(_finding("off_grid", m,
+                                    "row '%s' is off the %.2f m grid" % (rid, sc.grid),
+                                    before, m.state()))
+        for m in members:
+            moved.add(m)
+    for it in sc.items:
+        if it in moved or not it.use_grid:
+            continue
+        before = it.state()
+        du = _grid_shift(sc, it.u)
+        dv = _grid_shift(sc, it.v)
+        if abs(du) > sc.tol_pos or abs(dv) > sc.tol_pos:
+            it.u += du if abs(du) > sc.tol_pos else 0.0
+            it.v += dv if abs(dv) > sc.tol_pos else 0.0
+            out.append(_finding("off_grid", it,
+                                "%s is off the %.2f m grid" % (it.name, sc.grid),
+                                before, it.state()))
+    return out
+
+
+def rule_rotation(sc):
+    out = []
+    if sc.rot_step <= 0:
+        return out
+    for it in sc.items:
+        if not it.snap_rotation:
+            continue
+        before = it.state()
+        target = wrap180(snap(it.yaw, sc.rot_step))
+        tilt_bad = []
+        for k, val in sorted(it.other_rot.items()):
+            t = snap(val, sc.rot_step)
+            if abs(val - t) > sc.tol_rot:
+                tilt_bad.append((k, val, t))
+        if abs(wrap180(it.yaw - target)) > sc.tol_rot or tilt_bad:
+            it.yaw = target
+            for k, _val, t in tilt_bad:
+                it.other_rot[k] = t
+            msg = "%s rotation is not on the %g deg step" % (it.name, sc.rot_step)
+            if tilt_bad:
+                msg += " (tilt components %s)" % ", ".join(
+                    "%s %.1f->%g" % ("xyz"[k], v, t) for k, v, t in tilt_bad)
+            out.append(_finding("rotation_not_snapped", it, msg,
+                                before, it.state()))
+    return out
+
+
+def advisories(sc):
+    out = []
+    a, b = sc.frame["horiz"]
+    if sc.arrival is not None and abs(sc.arrival["u"]) > sc.tol_pos:
+        out.append(_advice("arrival_off_axis", "arrival", "arrival",
+                           "arrival point is %.1f cm off the focal axis"
+                           % (abs(sc.arrival["u"]) * 100)))
+    rows = {}
+    for it in sc.items:
+        if it.row is not None and _constrained(it) and it.use_grid:
+            rows.setdefault(it.row, []).append(it)
+    for rid in sorted(rows, key=str):
+        members = rows[rid]
+        if len(members) < 2 or sc.grid <= 0:
+            continue
+        along = _row_layout(members)
+        ts = sorted(getattr(m, along) for m in members)
+        gap = (ts[-1] - ts[0]) / (len(ts) - 1)
+        if abs(gap - snap(gap, sc.grid)) > sc.tol_pos:
+            out.append(_advice("row_gap_off_grid", None, str(rid),
+                               "row '%s' gap is %.3f m, not a multiple of the %.2f m "
+                               "grid; only its first member is on grid"
+                               % (rid, gap, sc.grid)))
+    for it in sc.items:
+        if it.role == "hero" and sc.arrival is not None:
+            du = it.u - sc.arrival["u"]
+            dv = it.v - sc.arrival["v"]
+            if math.hypot(du, dv) > 1e-6:
+                d = sc.arrival["dir"]
+                ang = math.degrees(math.atan2(du * d[1] - dv * d[0],
+                                              du * d[0] + dv * d[1]))
+                if abs(ang) > sc.hero_view_max:
+                    out.append(_advice(
+                        "hero_out_of_view", it.id, it.name,
+                        "%s is %.1f deg off the arrival view direction (max %g)"
+                        % (it.name, abs(ang), sc.hero_view_max)))
+        if it.interact:
+            bounds = it.raw.get("bounds")
+            if bounds:
+                up = sc.frame["up"]
+                top = float(bounds["max"][up]) - sc.origin[up]
+                lo, hi = sc.interact_height
+                if not (lo <= top <= hi):
+                    out.append(_advice(
+                        "interact_height", it.id, it.name,
+                        "%s top surface is at %.2f m; standing VR reach is "
+                        "comfortable between %.2f and %.2f m" % (it.name, top, lo, hi)))
+        if it.asymmetric is not None:
+            out.append(_advice("intentional_asymmetry", it.id, it.name,
+                               "excluded from symmetry rules: %s" % it.asymmetric))
+    return out
+
+
+def run(doc, max_passes=4):
+    """Audit a scene document. Returns (scene, findings, advice)."""
+    sc = Scene(doc)
+    findings = []
+    advice = []
+    for _ in range(max_passes):
+        pass_findings = []
+        pass_findings += rule_axis(sc)
+        pass_findings += rule_rows(sc)
+        pass_findings += rule_levels(sc)
+        pass_findings += rule_pairs(sc, advice if not findings else [])
+        pass_findings += rule_grid(sc)
+        pass_findings += rule_rotation(sc)
+        # Drop changes below tolerance that came from rounding.
+        pass_findings = [f for f in pass_findings if _significant(sc, f)]
+        if not pass_findings:
+            break
+        findings.extend(pass_findings)
+    else:
+        advice.append(_advice("not_converged", None, "layout",
+                              "rules still disagree after %d passes; check "
+                              "conflicting tags (row spacing vs grid, pairs vs rows)"
+                              % max_passes))
+    advice.extend(advisories(sc))
+    return sc, findings, advice
+
+
+def _significant(sc, f):
+    d = f["delta"]
+    pos = max(abs(d["lateral_cm"]), abs(d["forward_cm"]), abs(d["up_cm"])) / 100.0
+    return pos > 1e-7 or abs(d["yaw_deg"]) > 1e-7 or "tilt" in f["message"]
+
+
+def suggested_transforms(sc):
+    out = []
+    for it in sc.items:
+        moved = (max(abs(it.u - it.start[0]), abs(it.v - it.start[1]),
+                     abs(it.h - it.start[2])) > 1e-9
+                 or abs(wrap180(it.yaw - it.start[3])) > 1e-9
+                 or it.other_rot != it.start_rot)
+        if not moved:
+            continue
+        pos = [r6(c) for c in sc.to_world(it.u, it.v, it.h)]
+        rot = [r6(c) for c in sc.world_rotation(it)]
+        out.append({
+            "object": it.id, "name": it.name,
+            "position": pos, "rotation": rot,
+            "from_position": [r6(float(c)) for c in it.raw.get("position", [0, 0, 0])],
+            "from_rotation": [r6(float(c)) for c in it.raw.get("rotation", [0, 0, 0])],
+            "total_delta": {
+                "lateral_cm": r6((it.u - it.start[0]) * 100),
+                "forward_cm": r6((it.v - it.start[1]) * 100),
+                "up_cm": r6((it.h - it.start[2]) * 100),
+                "yaw_deg": r6(wrap180(it.yaw - it.start[3])),
+            },
+        })
+    return out
+
+
+def fixed_document(sc):
+    doc = copy.deepcopy(sc.doc)
+    for raw, it in zip(doc.get("objects") or [], sc.items):
+        new_pos = sc.to_world(it.u, it.v, it.h)
+        old_pos = [float(c) for c in raw.get("position", [0, 0, 0])]
+        raw["position"] = [r6(c) for c in new_pos]
+        raw["rotation"] = [r6(c) for c in sc.world_rotation(it)]
+        b = raw.get("bounds")
+        if b:
+            shift = [new_pos[k] - old_pos[k] for k in range(3)]
+            b["min"] = [r6(b["min"][k] + shift[k]) for k in range(3)]
+            b["max"] = [r6(b["max"][k] + shift[k]) for k in range(3)]
+    doc["fixed_by"] = "layout_audit.py"
+    return doc
+
+
+# ---------------------------------------------------------------------------
+# Reports
+# ---------------------------------------------------------------------------
+
+RULE_TITLES = [
+    ("off_axis", "Off-axis hero or axis objects"),
+    ("not_square_to_axis", "Hero or axis objects not square to the axis"),
+    ("mirror_mismatch", "Mirror-pair mismatches"),
+    ("row_misaligned", "Row members out of line"),
+    ("uneven_spacing", "Uneven spacing in rows"),
+    ("height_mismatch", "Misaligned heights"),
+    ("row_rotation_mismatch", "Row rotation mismatches"),
+    ("off_grid", "Off-grid positions"),
+    ("rotation_not_snapped", "Rotations not on the step"),
+]
+
+
+def report_json(sc, findings, advice, source=None):
+    counts = {}
+    for f in findings:
+        counts[f["rule"]] = counts.get(f["rule"], 0) + 1
+    return {
+        "format": FORMAT + "/report",
+        "source": source,
+        "frame": sc.frame_name,
+        "settings": {"grid_m": sc.grid, "rotation_step_deg": sc.rot_step,
+                     "tolerance_position_m": sc.tol_pos,
+                     "tolerance_rotation_deg": sc.tol_rot,
+                     "tolerance_spacing": sc.tol_spacing},
+        "objects": len(sc.items),
+        "finding_count": len(findings),
+        "counts": counts,
+        "findings": findings,
+        "advice": advice,
+        "suggested": suggested_transforms(sc),
+    }
+
+
+def _fmt_delta(d):
+    parts = []
+    for key, unit in (("lateral_cm", "cm lateral"), ("forward_cm", "cm forward"),
+                      ("up_cm", "cm up")):
+        if abs(d[key]) >= 0.05:
+            parts.append("%+.1f %s" % (d[key], unit))
+    if abs(d["yaw_deg"]) >= 0.05:
+        parts.append("%+.1f deg yaw" % d["yaw_deg"])
+    return ", ".join(parts) or "tilt only"
+
+
+def _fmt_vec(v):
+    return "(%s)" % ", ".join("%.3f" % c for c in v)
+
+
+def report_markdown(rep):
+    lines = []
+    src = rep.get("source") or "scene"
+    lines.append("# Layout audit: %s" % src)
+    lines.append("")
+    s = rep["settings"]
+    lines.append("Frame `%s`, grid %.2f m, rotation step %g deg, tolerance %.0f cm / "
+                 "%.1f deg / %.0f%% spacing. %d objects checked."
+                 % (rep["frame"], s["grid_m"], s["rotation_step_deg"],
+                    s["tolerance_position_m"] * 100, s["tolerance_rotation_deg"],
+                    s["tolerance_spacing"] * 100, rep["objects"]))
+    lines.append("")
+    if not rep["findings"]:
+        lines.append("No findings. Every tagged object is on its axis, pair, row, "
+                     "grid and rotation step within tolerance.")
+        lines.append("")
+    else:
+        lines.append("%d findings. Deltas are the change the fix applies "
+                     "(lateral = across the axis, forward = along it)."
+                     % rep["finding_count"])
+        lines.append("")
+        by_rule = {}
+        for f in rep["findings"]:
+            by_rule.setdefault(f["rule"], []).append(f)
+        for rule, title in RULE_TITLES:
+            items = by_rule.get(rule)
+            if not items:
+                continue
+            lines.append("## %s (%d)" % (title, len(items)))
+            lines.append("")
+            lines.append("| Object | Problem | Fix |")
+            lines.append("|---|---|---|")
+            for f in items:
+                lines.append("| `%s` | %s | %s |" % (f["name"], f["message"],
+                                                     _fmt_delta(f["delta"])))
+            lines.append("")
+    if rep["suggested"]:
+        lines.append("## Suggested transforms")
+        lines.append("")
+        lines.append("| Object | Position now | Position fixed | Rotation now | Rotation fixed |")
+        lines.append("|---|---|---|---|---|")
+        for t in rep["suggested"]:
+            lines.append("| `%s` | %s | %s | %s | %s |" % (
+                t["name"], _fmt_vec(t["from_position"]), _fmt_vec(t["position"]),
+                _fmt_vec(t["from_rotation"]), _fmt_vec(t["rotation"])))
+        lines.append("")
+    if rep["advice"]:
+        lines.append("## Advice (not auto-fixed)")
+        lines.append("")
+        for a in rep["advice"]:
+            lines.append("- `%s`: %s" % (a["rule"], a["message"]))
+        lines.append("")
+    return "\n".join(lines)
+
+
+def _xml(s):
+    return (str(s).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def _footprint(sc, raw, shift=(0.0, 0.0)):
+    b = raw.get("bounds")
+    a, bi = sc.frame["horiz"]
+    if not b:
+        return None
+    corners = []
+    for ca, cb in ((b["min"][a], b["min"][bi]), (b["max"][a], b["min"][bi]),
+                   (b["max"][a], b["max"][bi]), (b["min"][a], b["max"][bi])):
+        p = [0.0, 0.0, 0.0]
+        p[a], p[bi] = ca, cb
+        p[sc.frame["up"]] = sc.origin[sc.frame["up"]]
+        u, v, _h = sc.to_frame(p)
+        corners.append((u + shift[0], v + shift[1]))
+    return corners
+
+
+def render_svg(sc, findings, title=""):
+    """Top-down plan in the axis frame: up on the page is the forward axis."""
+    pts = []
+    for it in sc.items:
+        fp = _footprint(sc, it.raw)
+        pts.extend(fp or [(it.start[0], it.start[1])])
+    if sc.arrival is not None:
+        pts.append((sc.arrival["u"], sc.arrival["v"]))
+    if not pts:
+        pts = [(0.0, 0.0)]
+    pad = 1.5
+    umin = min(p[0] for p in pts) - pad
+    umax = max(p[0] for p in pts) + pad
+    vmin = min(p[1] for p in pts) - pad
+    vmax = max(p[1] for p in pts) + pad
+    half = max(abs(umin), abs(umax))
+    umin, umax = -half, half  # keep the axis in the middle of the page
+    scale = max(20.0, min(80.0, 900.0 / max(umax - umin, vmax - vmin)))
+    head = 74
+    width = (umax - umin) * scale
+    height = (vmax - vmin) * scale + head
+
+    def X(u):
+        return (u - umin) * scale
+
+    def Y(v):
+        return head + (vmax - v) * scale
+
+    o = []
+    o.append('<svg xmlns="http://www.w3.org/2000/svg" width="%.0f" height="%.0f" '
+             'viewBox="0 0 %.1f %.1f" font-family="Helvetica, Arial, sans-serif">'
+             % (width, height, width, height))
+    o.append('<rect width="100%" height="100%" fill="#fbfaf7"/>')
+    o.append('<text x="12" y="22" font-size="15" fill="#222">%s</text>' % _xml(title))
+    o.append('<text x="12" y="42" font-size="11" fill="#555">grid %.2f m, bold lines every 1 m; '
+             'red dashed line = focal axis</text>' % sc.grid)
+    o.append('<text x="12" y="58" font-size="11" fill="#555">red ring = finding; '
+             'green dashed outline = fixed position</text>')
+    # grid
+    if sc.grid > 0:
+        k0 = int(math.floor(umin / sc.grid))
+        k1 = int(math.ceil(umax / sc.grid))
+        for k in range(k0, k1 + 1):
+            u = k * sc.grid
+            major = abs(u - round(u)) < 1e-6
+            o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" '
+                     'stroke-width="%s"/>' % (X(u), Y(vmax), X(u), Y(vmin),
+                                              "#c9c4b8" if major else "#ebe7de",
+                                              "1" if major else "0.5"))
+        k0 = int(math.floor(vmin / sc.grid))
+        k1 = int(math.ceil(vmax / sc.grid))
+        for k in range(k0, k1 + 1):
+            v = k * sc.grid
+            major = abs(v - round(v)) < 1e-6
+            o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" '
+                     'stroke-width="%s"/>' % (X(umin), Y(v), X(umax), Y(v),
+                                              "#c9c4b8" if major else "#ebe7de",
+                                              "1" if major else "0.5"))
+    o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#d0342c" '
+             'stroke-width="1.5" stroke-dasharray="8 5"/>' % (X(0), Y(vmax), X(0), Y(vmin)))
+    flagged = set(f["object"] for f in findings)
+    fixed_shift = {}
+    for it in sc.items:
+        fixed_shift[it.id] = (it.u - it.start[0], it.v - it.start[1])
+    for it in sc.items:
+        fp = _footprint(sc, it.raw)
+        colour = "#d0342c" if it.id in flagged else "#5a5f66"
+        if fp:
+            o.append('<polygon points="%s" fill="%s" fill-opacity="0.18" stroke="%s" '
+                     'stroke-width="1"/>' % (" ".join("%.1f,%.1f" % (X(u), Y(v)) for u, v in fp),
+                                             colour, colour))
+        else:
+            o.append('<circle cx="%.1f" cy="%.1f" r="3" fill="%s"/>'
+                     % (X(it.start[0]), Y(it.start[1]), colour))
+        if it.id in flagged:
+            s = fixed_shift[it.id]
+            if fp and (abs(s[0]) > 1e-9 or abs(s[1]) > 1e-9):
+                fp2 = _footprint(sc, it.raw, s)
+                o.append('<polygon points="%s" fill="none" stroke="#2e8b57" '
+                         'stroke-width="1.2" stroke-dasharray="4 3"/>'
+                         % " ".join("%.1f,%.1f" % (X(u), Y(v)) for u, v in fp2))
+            if fp:
+                us = [p[0] for p in fp]
+                vs = [p[1] for p in fp]
+                r = max(max(us) - min(us), max(vs) - min(vs)) * 0.5 * scale + 8
+                cx, cy = X(0.5 * (max(us) + min(us))), Y(0.5 * (max(vs) + min(vs)))
+            else:
+                r, cx, cy = 12, X(it.start[0]), Y(it.start[1])
+            o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="#d0342c" '
+                     'stroke-width="2"/>' % (cx, cy, r))
+            o.append('<text x="%.1f" y="%.1f" font-size="10" fill="#b0221b" '
+                     'text-anchor="middle">%s</text>' % (cx, cy - r - 4, _xml(it.name)))
+    if sc.arrival is not None:
+        ax, ay = X(sc.arrival["u"]), Y(sc.arrival["v"])
+        o.append('<polygon points="%.1f,%.1f %.1f,%.1f %.1f,%.1f" fill="#1f6fb2"/>'
+                 % (ax, ay - 9, ax - 7, ay + 6, ax + 7, ay + 6))
+        o.append('<text x="%.1f" y="%.1f" font-size="10" fill="#1f6fb2">arrival</text>'
+                 % (ax + 10, ay + 4))
+    o.append("</svg>")
+    return "\n".join(o)
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    p.add_argument("scene", help="scene export JSON (level-composition/1)")
+    p.add_argument("--out", help="directory for report.md, report.json and layout.svg")
+    p.add_argument("--svg", action="store_true", help="also write layout.svg")
+    p.add_argument("--fix", metavar="OUT_JSON", help="write corrected scene JSON")
+    p.add_argument("--strict", action="store_true",
+                   help="exit with code 2 when there are findings")
+    p.add_argument("--quiet", action="store_true", help="no summary on stdout")
+    args = p.parse_args(argv)
+
+    with open(args.scene, "r", encoding="utf-8") as fh:
+        doc = json.load(fh)
+    sc, findings, advice = run(doc)
+    rep = report_json(sc, findings, advice, source=os.path.basename(args.scene))
+    md = report_markdown(rep)
+    if args.out:
+        if not os.path.isdir(args.out):
+            os.makedirs(args.out)
+        with open(os.path.join(args.out, "report.json"), "w", encoding="utf-8") as fh:
+            json.dump(rep, fh, indent=2)
+            fh.write("\n")
+        with open(os.path.join(args.out, "report.md"), "w", encoding="utf-8") as fh:
+            fh.write(md)
+        if args.svg:
+            with open(os.path.join(args.out, "layout.svg"), "w", encoding="utf-8") as fh:
+                fh.write(render_svg(sc, findings, "Layout audit: %s (%d findings)"
+                                    % (os.path.basename(args.scene), len(findings))))
+    elif args.svg:
+        sys.stderr.write("--svg needs --out\n")
+    if args.fix:
+        with open(args.fix, "w", encoding="utf-8") as fh:
+            json.dump(fixed_document(sc), fh, indent=2)
+            fh.write("\n")
+    if not args.quiet:
+        if args.out:
+            print("%d findings, %d advice -> %s" % (len(findings), len(advice), args.out))
+        else:
+            print(md)
+        if args.fix:
+            print("fixed scene -> %s" % args.fix)
+    return 2 if (args.strict and findings) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

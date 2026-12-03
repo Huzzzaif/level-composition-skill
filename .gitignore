@@ -1,0 +1,17 @@
+# proof pipeline scratch (rebuilt by tools/proof/run_proof.sh)
+build/
+*.blend
+*.blend1
+
+# Python
+__pycache__/
+*.pyc
+
+# editors and OS
+.DS_Store
+.vscode/
+.idea/
+
+# Unity / Godot side files if the adapters are copied in for testing
+*.meta
+.godot/

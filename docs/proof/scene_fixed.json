@@ -1,0 +1,660 @@
+{
+  "format": "level-composition/1",
+  "frame": "blender",
+  "unit": "m",
+  "source": "before.blend",
+  "layout": {
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "forward": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "grid": 0.25,
+    "rotation_step": 15.0
+  },
+  "objects": [
+    {
+      "id": "Puzzle_Pedestal",
+      "name": "Puzzle_Pedestal",
+      "position": [
+        0.0,
+        10.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -0.891532,
+          9.108468,
+          0.0
+        ],
+        "max": [
+          0.891532,
+          10.891532,
+          1.1
+        ]
+      },
+      "tags": {
+        "role": "hero",
+        "interact": true
+      }
+    },
+    {
+      "id": "Back_Arch",
+      "name": "Back_Arch",
+      "position": [
+        0.0,
+        15.75,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -1.6,
+          15.5,
+          0.0
+        ],
+        "max": [
+          1.6,
+          16.0,
+          5.0
+        ]
+      },
+      "tags": {
+        "role": "axis"
+      }
+    },
+    {
+      "id": "Pillar_L1",
+      "name": "Pillar_L1",
+      "position": [
+        -3.5,
+        3.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -3.9,
+          2.6,
+          0.0
+        ],
+        "max": [
+          -3.1,
+          3.4,
+          5.5
+        ]
+      },
+      "tags": {
+        "pair": "pillars_1",
+        "row": "pillars_L"
+      }
+    },
+    {
+      "id": "Pillar_L2",
+      "name": "Pillar_L2",
+      "position": [
+        -3.5,
+        6.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -3.9,
+          5.6,
+          0.0
+        ],
+        "max": [
+          -3.1,
+          6.4,
+          5.5
+        ]
+      },
+      "tags": {
+        "pair": "pillars_2",
+        "row": "pillars_L"
+      }
+    },
+    {
+      "id": "Pillar_L3",
+      "name": "Pillar_L3",
+      "position": [
+        -3.5,
+        9.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -3.9,
+          8.6,
+          0.0
+        ],
+        "max": [
+          -3.1,
+          9.4,
+          5.5
+        ]
+      },
+      "tags": {
+        "pair": "pillars_3",
+        "row": "pillars_L"
+      }
+    },
+    {
+      "id": "Pillar_L4",
+      "name": "Pillar_L4",
+      "position": [
+        -3.5,
+        12.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -3.9,
+          11.6,
+          0.0
+        ],
+        "max": [
+          -3.1,
+          12.4,
+          5.5
+        ]
+      },
+      "tags": {
+        "pair": "pillars_4",
+        "row": "pillars_L"
+      }
+    },
+    {
+      "id": "Pillar_R1",
+      "name": "Pillar_R1",
+      "position": [
+        3.5,
+        3.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          3.1,
+          2.6,
+          0.0
+        ],
+        "max": [
+          3.9,
+          3.4,
+          5.5
+        ]
+      },
+      "tags": {
+        "pair": "pillars_1",
+        "row": "pillars_R"
+      }
+    },
+    {
+      "id": "Pillar_R2",
+      "name": "Pillar_R2",
+      "position": [
+        3.5,
+        6.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          3.1,
+          5.6,
+          0.0
+        ],
+        "max": [
+          3.9,
+          6.4,
+          5.5
+        ]
+      },
+      "tags": {
+        "pair": "pillars_2",
+        "row": "pillars_R"
+      }
+    },
+    {
+      "id": "Pillar_R3",
+      "name": "Pillar_R3",
+      "position": [
+        3.5,
+        9.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          3.1,
+          8.6,
+          0.0
+        ],
+        "max": [
+          3.9,
+          9.4,
+          5.5
+        ]
+      },
+      "tags": {
+        "pair": "pillars_3",
+        "row": "pillars_R"
+      }
+    },
+    {
+      "id": "Pillar_R4",
+      "name": "Pillar_R4",
+      "position": [
+        3.5,
+        12.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          3.1,
+          11.6,
+          0.0
+        ],
+        "max": [
+          3.9,
+          12.4,
+          5.5
+        ]
+      },
+      "tags": {
+        "pair": "pillars_4",
+        "row": "pillars_R"
+      }
+    },
+    {
+      "id": "Brazier_Door_L",
+      "name": "Brazier_Door_L",
+      "position": [
+        -1.75,
+        2.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -2.05,
+          1.7,
+          0.0
+        ],
+        "max": [
+          -1.45,
+          2.3,
+          1.34
+        ]
+      },
+      "tags": {
+        "pair": "braziers_door",
+        "level": "braziers"
+      }
+    },
+    {
+      "id": "Brazier_Door_R",
+      "name": "Brazier_Door_R",
+      "position": [
+        1.75,
+        2.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          1.45,
+          1.7,
+          0.0
+        ],
+        "max": [
+          2.05,
+          2.3,
+          1.34
+        ]
+      },
+      "tags": {
+        "pair": "braziers_door",
+        "level": "braziers"
+      }
+    },
+    {
+      "id": "Brazier_Hero_L",
+      "name": "Brazier_Hero_L",
+      "position": [
+        -1.75,
+        10.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -2.05,
+          9.7,
+          0.0
+        ],
+        "max": [
+          -1.45,
+          10.3,
+          1.34
+        ]
+      },
+      "tags": {
+        "pair": "braziers_hero",
+        "level": "braziers"
+      }
+    },
+    {
+      "id": "Brazier_Hero_R",
+      "name": "Brazier_Hero_R",
+      "position": [
+        1.75,
+        10.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          1.45,
+          9.7,
+          0.0
+        ],
+        "max": [
+          2.05,
+          10.3,
+          1.34
+        ]
+      },
+      "tags": {
+        "pair": "braziers_hero",
+        "level": "braziers"
+      }
+    },
+    {
+      "id": "Bench_L1",
+      "name": "Bench_L1",
+      "position": [
+        -2.0,
+        4.5,
+        0.4
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -2.25,
+          3.6,
+          0.0
+        ],
+        "max": [
+          -1.75,
+          5.4,
+          0.48
+        ]
+      },
+      "tags": {
+        "pair": "bench_1"
+      }
+    },
+    {
+      "id": "Bench_R1",
+      "name": "Bench_R1",
+      "position": [
+        2.0,
+        4.5,
+        0.4
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          1.75,
+          3.6,
+          0.0
+        ],
+        "max": [
+          2.25,
+          5.4,
+          0.48
+        ]
+      },
+      "tags": {
+        "pair": "bench_1"
+      }
+    },
+    {
+      "id": "Bench_L2",
+      "name": "Bench_L2",
+      "position": [
+        -2.0,
+        7.5,
+        0.4
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -2.29676,
+          6.58815,
+          0.0
+        ],
+        "max": [
+          -1.70324,
+          8.411851,
+          0.48
+        ]
+      },
+      "tags": {
+        "pair": "bench_2"
+      }
+    },
+    {
+      "id": "Bench_R2",
+      "name": "Bench_R2",
+      "position": [
+        2.0,
+        7.5,
+        0.4
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          1.75,
+          6.6,
+          0.0
+        ],
+        "max": [
+          2.25,
+          8.4,
+          0.48
+        ]
+      },
+      "tags": {
+        "pair": "bench_2"
+      }
+    }
+  ],
+  "arrival": {
+    "position": [
+      0.0,
+      1.0,
+      1.6
+    ],
+    "forward": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  },
+  "fixed_by": "layout_audit.py"
+}

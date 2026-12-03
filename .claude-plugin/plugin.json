@@ -1,0 +1,11 @@
+{
+  "name": "level-composition",
+  "version": "0.1.0",
+  "description": "Place objects in 3D and VR levels from a focal axis, mirror pairs, grid and rotation steps, and audit the result with exact deltas and a corrected transform file.",
+  "author": {
+    "name": "Huzaif Khan"
+  },
+  "repository": "https://github.com/Huzzzaif/level-composition-skill",
+  "license": "MIT",
+  "keywords": ["level-design", "vr", "unity", "blender", "godot", "layout"]
+}
