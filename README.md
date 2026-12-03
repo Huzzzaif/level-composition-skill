@@ -453,7 +453,6 @@ tools/proof/               demo scenes, renders and the pipeline script
 docs/proof/                temple hall images and audit reports
 docs/proof/lab/, ring/     the lab and ring chamber examples
 docs/proof/stress/         the stress test: composite, reports, findings.md
-docs/LINKEDIN_POST.md      draft announcement
 ```
 
 ## License
