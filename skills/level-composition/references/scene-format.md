@@ -56,6 +56,12 @@ applying a fix (Blender object name, Unity hierarchy path, Godot node path).
 `bounds` is the world axis-aligned box of the object and its children; it is
 used for the SVG and the reach-height check and is optional.
 
+A ring centre is an object with `"tags": {"role": "ring", "ring": "<id>"}`
+and optionally `"ring_radius": 4.0`, `"ring_count": 8` and
+`"ring_facing": "in"`; its members carry `"ring": "<id>"`. In Blender and
+Godot the centre is usually an Empty or a plain node, so its bounds are a
+single point.
+
 `tags` are described in SKILL.md. Untagged objects are still checked for
 grid and rotation step unless `free: true`. Adapters only export objects that
 carry at least one tag, so walls and floors stay out of the audit.
@@ -68,6 +74,10 @@ carry at least one tag, so walls and floors stay out of the audit.
 never changed.
 
 ## Report
+
+Ring rules report `ring_off_radius`, `ring_uneven_spacing` and
+`ring_not_facing_centre`, and the SVG draws each ring as a dashed blue
+circle at its fixed centre and radius.
 
 `report.json` has `findings` (rule, object, message, delta in cm and
 degrees), `advice` (not auto-fixed), and `suggested` (one entry per moved

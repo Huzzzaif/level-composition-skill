@@ -165,6 +165,13 @@ namespace LevelComposition
             if (t.pair != "") parts.Add("\"pair\": " + Str(t.pair));
             if (t.row != "") parts.Add("\"row\": " + Str(t.row));
             if (t.level != "") parts.Add("\"level\": " + Str(t.level));
+            if (t.ring != "") parts.Add("\"ring\": " + Str(t.ring));
+            if (t.role == "ring")
+            {
+                if (t.ringRadius > 0f) parts.Add("\"ring_radius\": " + Num(t.ringRadius));
+                if (t.ringCount > 0) parts.Add("\"ring_count\": " + t.ringCount.ToString(CultureInfo.InvariantCulture));
+                if (t.ringFacing != "" && t.ringFacing != "in") parts.Add("\"ring_facing\": " + Str(t.ringFacing));
+            }
             if (t.asymmetric != "") parts.Add("\"asymmetric\": " + Str(t.asymmetric));
             if (t.free) parts.Add("\"free\": true");
             if (!t.gridSnap) parts.Add("\"grid\": false");

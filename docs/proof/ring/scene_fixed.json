@@ -1,0 +1,480 @@
+{
+  "format": "level-composition/1",
+  "frame": "blender",
+  "unit": "m",
+  "source": "before.blend",
+  "layout": {
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "forward": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "grid": 0.25,
+    "rotation_step": 15.0
+  },
+  "objects": [
+    {
+      "id": "Ring_Centre",
+      "name": "Ring_Centre",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "max": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "tags": {
+        "role": "ring",
+        "ring": "pedestals",
+        "ring_radius": 4.0,
+        "ring_count": 8
+      }
+    },
+    {
+      "id": "Puzzle_Device",
+      "name": "Puzzle_Device",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -1.378618,
+          -0.9935,
+          0.0
+        ],
+        "max": [
+          1.378618,
+          0.9935,
+          1.95
+        ]
+      },
+      "tags": {
+        "role": "hero"
+      }
+    },
+    {
+      "id": "Pedestal_1",
+      "name": "Pedestal_1",
+      "position": [
+        1.530734,
+        3.695518,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        157.499996
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          1.073437,
+          3.238221,
+          0.0
+        ],
+        "max": [
+          1.988031,
+          4.152815,
+          1.22
+        ]
+      },
+      "tags": {
+        "ring": "pedestals"
+      }
+    },
+    {
+      "id": "Pedestal_2",
+      "name": "Pedestal_2",
+      "position": [
+        3.695518,
+        1.530733,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        112.499996
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          3.264714,
+          1.099928,
+          0.0
+        ],
+        "max": [
+          4.126322,
+          1.961537,
+          1.22
+        ]
+      },
+      "tags": {
+        "ring": "pedestals"
+      }
+    },
+    {
+      "id": "Pedestal_3",
+      "name": "Pedestal_3",
+      "position": [
+        3.695518,
+        -1.530734,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        67.500014
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          3.238221,
+          -1.988031,
+          0.0
+        ],
+        "max": [
+          4.152815,
+          -1.073437,
+          1.22
+        ]
+      },
+      "tags": {
+        "ring": "pedestals"
+      }
+    },
+    {
+      "id": "Pedestal_4",
+      "name": "Pedestal_4",
+      "position": [
+        1.530734,
+        -3.695518,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        22.500007
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          1.073437,
+          -4.152815,
+          0.0
+        ],
+        "max": [
+          1.988031,
+          -3.238221,
+          1.22
+        ]
+      },
+      "tags": {
+        "ring": "pedestals"
+      }
+    },
+    {
+      "id": "Pedestal_5",
+      "name": "Pedestal_5",
+      "position": [
+        -1.530734,
+        -3.695518,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -22.500007
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -1.988031,
+          -4.152815,
+          0.0
+        ],
+        "max": [
+          -1.073437,
+          -3.238221,
+          1.22
+        ]
+      },
+      "tags": {
+        "ring": "pedestals"
+      }
+    },
+    {
+      "id": "Pedestal_6",
+      "name": "Pedestal_6",
+      "position": [
+        -3.695518,
+        -1.530734,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -67.500014
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -4.152815,
+          -1.988031,
+          0.0
+        ],
+        "max": [
+          -3.238221,
+          -1.073437,
+          1.22
+        ]
+      },
+      "tags": {
+        "ring": "pedestals"
+      }
+    },
+    {
+      "id": "Pedestal_7",
+      "name": "Pedestal_7",
+      "position": [
+        -3.695518,
+        1.530734,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -112.500004
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -4.060452,
+          1.1658,
+          0.0
+        ],
+        "max": [
+          -3.330584,
+          1.895667,
+          1.22
+        ]
+      },
+      "tags": {
+        "ring": "pedestals"
+      }
+    },
+    {
+      "id": "Pedestal_8",
+      "name": "Pedestal_8",
+      "position": [
+        -1.530734,
+        3.695518,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -157.499996
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -1.988031,
+          3.238221,
+          0.0
+        ],
+        "max": [
+          -1.073437,
+          4.152815,
+          1.22
+        ]
+      },
+      "tags": {
+        "ring": "pedestals"
+      }
+    },
+    {
+      "id": "Brazier_L",
+      "name": "Brazier_L",
+      "position": [
+        -1.75,
+        -5.5,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -2.11,
+          -5.86,
+          0.0
+        ],
+        "max": [
+          -1.39,
+          -5.14,
+          0.96
+        ]
+      },
+      "tags": {
+        "pair": "braziers"
+      }
+    },
+    {
+      "id": "Brazier_R",
+      "name": "Brazier_R",
+      "position": [
+        1.75,
+        -5.5,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          1.39,
+          -5.86,
+          0.0
+        ],
+        "max": [
+          2.11,
+          -5.14,
+          0.96
+        ]
+      },
+      "tags": {
+        "pair": "braziers"
+      }
+    },
+    {
+      "id": "Exit_Gate",
+      "name": "Exit_Gate",
+      "position": [
+        0.0,
+        8.25,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "bounds": {
+        "min": [
+          -1.7,
+          7.95,
+          0.0
+        ],
+        "max": [
+          1.7,
+          8.55,
+          4.45
+        ]
+      },
+      "tags": {
+        "role": "axis"
+      }
+    }
+  ],
+  "arrival": {
+    "position": [
+      0.0,
+      -8.0,
+      1.6
+    ],
+    "forward": [
+      0.0,
+      1.0,
+      0.0
+    ]
+  },
+  "fixed_by": "layout_audit.py"
+}

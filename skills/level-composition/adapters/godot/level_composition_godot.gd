@@ -12,6 +12,8 @@ extends EditorScript
 ##   lc_level      height group id         lc_free   bool, skip snapping
 ##   lc_grid       bool, false = no grid   lc_asymmetric  reason text
 ##   lc_interact   bool                    lc_anchor bool, pair reference
+##   lc_ring       ring id; the centre node has lc_role "ring", the same lc_ring
+##                 and optional lc_ring_radius, lc_ring_count, lc_ring_facing
 ## The node with lc_role "layout" is the axis origin; its forward (-Z) is the
 ## axis direction. Optional lc_grid (float) and lc_rotation_step on it.
 
@@ -20,7 +22,8 @@ const EXPORT_PATH := "res://level_layout.json"
 const APPLY_PATH := "res://level_layout.fixed.json"
 
 const TAG_KEYS := ["role", "pair", "row", "level", "free", "grid", "asymmetric",
-		"interact", "anchor", "free_rotation", "mirror_yaw"]
+		"interact", "anchor", "free_rotation", "mirror_yaw",
+		"ring", "ring_radius", "ring_count", "ring_facing"]
 
 
 func _run() -> void:

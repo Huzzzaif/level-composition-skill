@@ -3,9 +3,10 @@ sys.dont_write_bytecode = True  # keep __pycache__ out of the skill folder
 """Round trip through the Blender adapter in headless Blender.
 
 Skipped unless Blender is found: set BLENDER=/path/to/blender or put
-`blender` on PATH. Builds the demo hall with its perturbations, exports it,
-fixes it with layout_audit.py, applies the fix in Blender, exports again and
-checks that the result matches the intended design.
+`blender` on PATH. Builds each proof scene (temple hall, science lab, ring
+chamber) with its perturbations, exports it, fixes it with layout_audit.py,
+applies the fix in Blender, exports again and checks that the result matches
+the intended design.
 """
 
 import json
@@ -20,7 +21,12 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 ADAPTER = os.path.join(ROOT, "skills", "level-composition", "adapters", "blender",
                        "level_composition_blender.py")
 AUDIT = os.path.join(ROOT, "skills", "level-composition", "scripts", "layout_audit.py")
-BUILD = os.path.join(ROOT, "tools", "proof", "build_demo.py")
+PROOF = os.path.join(ROOT, "tools", "proof")
+SCENES = {
+    "hall": [os.path.join(PROOF, "build_demo.py"), "--"],
+    "lab": [os.path.join(PROOF, "build_scene.py"), "--", "--scene", "lab"],
+    "ring": [os.path.join(PROOF, "build_scene.py"), "--", "--scene", "ring"],
+}
 
 
 def find_blender():
@@ -45,11 +51,21 @@ class BlenderRoundTrip(unittest.TestCase):
         self.assertNotIn(b"Traceback", r.stdout, r.stdout.decode()[-2000:])
         return r.stdout.decode()
 
-    def test_round_trip_restores_design(self):
+    def test_round_trip_hall(self):
+        self.round_trip("hall")
+
+    def test_round_trip_lab(self):
+        self.round_trip("lab")
+
+    def test_round_trip_ring(self):
+        self.round_trip("ring")
+
+    def round_trip(self, scene):
+        build = SCENES[scene]
         with tempfile.TemporaryDirectory() as tmp:
             j = lambda name: os.path.join(tmp, name)  # noqa: E731
             for v in ("design", "before"):
-                self.blender("--python", BUILD, "--", "--variant", v, "--out", j(v + ".blend"))
+                self.blender("--python", *build, "--variant", v, "--out", j(v + ".blend"))
                 self.blender(j(v + ".blend"), "--python", ADAPTER, "--", "export", j(v + ".json"))
             r = subprocess.run([sys.executable, AUDIT, j("before.json"), "--fix",
                                 j("fixed.json"), "--quiet", "--strict"])

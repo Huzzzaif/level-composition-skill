@@ -4,7 +4,7 @@ Export tagged objects to level-composition/1 JSON, and apply a fixed JSON back.
 
 Tags are custom properties on objects, all prefixed with ``lc_``:
 
-    lc_role       "hero", "axis", "layout" or "arrival" (anything else is kept as text)
+    lc_role       "hero", "axis", "ring", "layout" or "arrival" (anything else is kept as text)
     lc_pair       mirror pair id (two objects, one each side of the axis)
     lc_row        row id (three or more objects in a line, evenly spaced)
     lc_level      height group id (same height)
@@ -13,6 +13,10 @@ Tags are custom properties on objects, all prefixed with ``lc_``:
     lc_asymmetric reason text; object is left out of symmetry rules
     lc_interact   true = check standing reach height
     lc_anchor     true = this member is the reference in its pair
+    lc_ring       ring id: members stand on one circle, evenly spaced, facing its
+                  centre. The centre is an object (usually an Empty) with
+                  lc_role "ring" and the same lc_ring, optionally carrying
+                  lc_ring_radius, lc_ring_count and lc_ring_facing ("in", "out", "none")
 
 One object (usually an Empty) carries ``lc_role = "layout"``: its location is
 the axis origin, its local +Y is the forward direction of the focal axis, and
@@ -38,7 +42,8 @@ from mathutils import Euler, Matrix, Vector
 
 FORMAT = "level-composition/1"
 TAG_KEYS = ("role", "pair", "row", "level", "free", "grid", "asymmetric",
-            "interact", "anchor", "free_rotation", "mirror_yaw")
+            "interact", "anchor", "free_rotation", "mirror_yaw",
+            "ring", "ring_radius", "ring_count", "ring_facing")
 
 
 def _tags(ob):

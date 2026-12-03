@@ -63,6 +63,37 @@ Choose a gap that is a multiple of the grid (3.0 m on a 0.25 m grid, not
 the even spacing, puts only the first member on the grid, and reports a
 `row_gap_off_grid` advice.
 
+## Rings
+
+Use a ring for objects arranged around a centre: pedestals around a puzzle,
+chairs around a round table, columns in a rotunda. Tag each member
+`ring: <id>`, and put a marker at the centre with `role: ring` and the same
+`ring` id. The marker may set `ring_radius` (metres), `ring_count` (how many
+members there should be) and `ring_facing` (`in`, the default, `out` or
+`none`). Without a marker the centre is the mean of the members' positions,
+which one stray member drags along, so use a marker.
+
+The audit:
+
+1. Moves each member onto the radius: `ring_radius`, or the median distance
+   from the centre.
+2. Checks the angles. With `n` members the slots are `360 / n` degrees
+   apart. The ring's rotation is the median of each member's offset from its
+   slot, so one stray member does not pull the others. A member whose arc
+   distance from its slot is over the position tolerance moves back to it.
+3. Sets one height (median).
+4. Turns each member so its front (Blender +Y, Unity +Z, Godot -Z) faces the
+   centre, or faces away with `ring_facing: out`.
+
+Ring members are exempt from grid snapping and the rotation step, since the
+ring sets their positions and yaws. Do not also tag them as pairs or rows.
+Put the centre marker on the axis and on the grid. A ring centred on the axis
+is mirror-symmetric when one member sits on the axis or the axis passes
+exactly between two members: with 8 members, a first slot at 0° or 22.5°.
+The audit does not check that; look at the top view. If the member count does
+not match `ring_count`, the audit reports it as advice, since it cannot add
+or remove objects.
+
 ## Height groups
 
 `level: <id>` puts objects at one height: wall lights, shelf items, every

@@ -13,6 +13,7 @@ file: red on BEFORE (where the error is), green on AFTER (what was moved).
 import argparse
 import json
 import math
+import os
 import sys
 
 import bmesh
@@ -21,6 +22,15 @@ from mathutils import Vector
 
 EYE_RES = (1280, 720)
 TOP_RES = (1280, 880)
+
+# Camera and overlay settings. The demo hall uses these defaults; the lab and
+# ring builders store their own in the scene property "lc_view".
+HALL_VIEW = {
+    "eye": [0.0, 1.0, 1.6], "eye_pitch": 84.0, "lens": 20.0,
+    "eye_label": "player eye at the door, 1.6 m",
+    "top_center": [0.0, 7.9], "ortho_scale": 19.0, "top_clip": 0.1,
+    "grid": [-5, 5, 0, 16], "overlay_z": 6.6,
+}
 
 
 def emission(name, colour, strength=1.0, alpha=1.0):
@@ -117,7 +127,7 @@ def setup_render(sc):
         sc.cycles.device = "GPU"
     except Exception:  # CPU fallback
         sc.cycles.device = "CPU"
-    sc.cycles.samples = 160
+    sc.cycles.samples = int(os.environ.get("LC_SAMPLES", "160"))
     sc.cycles.use_adaptive_sampling = True
     sc.cycles.use_denoising = True
     sc.cycles.denoiser = "OPENIMAGEDENOISE"
@@ -137,7 +147,7 @@ def setup_render(sc):
 def render(sc, cam, res, path):
     sc.camera = cam
     sc.render.resolution_x, sc.render.resolution_y = res
-    sc.render.resolution_percentage = 100
+    sc.render.resolution_percentage = int(os.environ.get("LC_RES_PCT", "100"))
     sc.render.filepath = path
     bpy.ops.render.render(write_still=True)
     print("rendered %s" % path)
@@ -154,6 +164,9 @@ def main(argv):
 
     sc = bpy.context.scene
     setup_render(sc)
+    view = dict(HALL_VIEW)
+    if "lc_view" in sc.keys():
+        view.update(json.loads(sc["lc_view"]))
     with open(args.scene) as fh:
         scene = json.load(fh)
     with open(args.flagged) as fh:
@@ -169,12 +182,12 @@ def main(argv):
 
     # player-eye camera at the arrival point
     cd = bpy.data.cameras.new("EyeCam")
-    cd.lens = 20.0
+    cd.lens = view["lens"]
     eye = bpy.data.objects.new("EyeCam", cd)
     sc.collection.objects.link(eye)
-    eye.location = (0.0, 1.0, 1.6)
-    eye.rotation_euler = (math.radians(84), 0, 0)
-    label_eye = "%s   player eye at the door, 1.6 m" % args.label
+    eye.location = view["eye"]
+    eye.rotation_euler = (math.radians(view["eye_pitch"]), 0, 0)
+    label_eye = "%s   %s" % (args.label, view["eye_label"])
     flat_rect("EyeLabelBack", -0.52, 0.452, -1.0, 0.74, 0.07, backing).parent = eye
     text("EyeLabel", label_eye, 0.034, white, (-0.875, 0.44, -0.999), (0, 0, 0), eye)
     render(sc, eye, EYE_RES, args.out + "_eye.png")
@@ -184,23 +197,30 @@ def main(argv):
     # orthographic top view: forward axis points right, door on the left
     td = bpy.data.cameras.new("TopCam")
     td.type = "ORTHO"
-    td.ortho_scale = 19.0
+    td.ortho_scale = s = view["ortho_scale"]
+    td.clip_start = view["top_clip"]
+    td.clip_end = 100.0
     top = bpy.data.objects.new("TopCam", td)
     sc.collection.objects.link(top)
-    top.location = (0.0, 7.9, 30.0)
+    cx, cy = view["top_center"]
+    top.location = (cx, cy, 30.0)
     top.rotation_euler = (0, 0, math.radians(90))
-    z = 6.6
+    z = view["overlay_z"]
+    x0, x1, y0, y1 = view["grid"]
+    k = s / 19.0  # line widths and caption scale with the view
     axis_mat = emission("AxisRed", (0.9, 0.03, 0.02), 1.3)
     grid_mat = emission("GridWhite", (1, 1, 1), 1.2, alpha=0.3)
     ring_mat = emission("Ring", (0.9, 0.03, 0.02) if args.ring == "red" else (0.05, 0.75, 0.15),
                         1.4)
-    for k in range(-5, 6):
-        flat_rect("GridX%d" % k, float(k), 8.0, z - 0.02, 0.018, 16.8, grid_mat)
-    for k in range(0, 17):
-        flat_rect("GridY%d" % k, 0.0, float(k), z - 0.02, 10.8, 0.018, grid_mat)
-    y = -0.4
-    while y < 16.4:
-        flat_rect("Axis%.1f" % y, 0.0, y + 0.2, z, 0.06, 0.4, axis_mat)
+    for g in range(x0, x1 + 1):
+        flat_rect("GridX%d" % g, float(g), 0.5 * (y0 + y1), z - 0.02, 0.018 * k,
+                  y1 - y0 + 0.8, grid_mat)
+    for g in range(y0, y1 + 1):
+        flat_rect("GridY%d" % g, 0.5 * (x0 + x1), float(g), z - 0.02, x1 - x0 + 0.8,
+                  0.018 * k, grid_mat)
+    y = y0 - 0.4
+    while y < y1 + 0.4:
+        flat_rect("Axis%.1f" % y, 0.0, y + 0.2, z, 0.06 * k, 0.4, axis_mat)
         y += 0.65
     for oid in flagged:
         o = objs.get(oid)
@@ -208,15 +228,18 @@ def main(argv):
             continue
         b = o["bounds"]
         r = min(1.4, 0.5 * max(b["max"][0] - b["min"][0], b["max"][1] - b["min"][1]) + 0.3)
-        ring("Ring_" + oid, o["position"][0], o["position"][1], z + 0.02, r, 0.09, ring_mat)
+        ring("Ring_" + oid, o["position"][0], o["position"][1], z + 0.02, r, 0.09 * k, ring_mat)
     n = report["finding_count"]
     caption = "%s   top view, red dashes = focal axis, grid 1 m" % args.label
     if args.ring == "red":
         caption += ", red rings = %d objects flagged" % len(flagged)
     else:
         caption += ", green rings = objects the fix moved"
-    flat_rect("TopLabelBack", -6.0, 7.9, z + 0.01, 0.6, 19.0, backing)
-    text("TopLabel", caption, 0.3, white, (-5.87, -1.3, z + 0.03), (0, 0, math.radians(90)))
+    # caption strip along the top edge of the picture (world -x with this camera)
+    half_h = 0.5 * s * TOP_RES[1] / TOP_RES[0]
+    flat_rect("TopLabelBack", cx - half_h + 0.53 * k, cy, z + 0.01, 0.6 * k, s, backing)
+    text("TopLabel", caption, 0.3 * k, white,
+         (cx - half_h + 0.66 * k, cy - 0.5 * s + 0.3 * k, z + 0.03), (0, 0, math.radians(90)))
     render(sc, top, TOP_RES, args.out + "_top.png")
     print("findings in report: %d, rings: %d" % (n, len(flagged)))
 

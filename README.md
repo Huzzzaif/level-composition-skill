@@ -3,13 +3,33 @@
 An agent skill for placing objects in 3D and VR levels on purpose, plus a
 small audit tool that measures the result.
 
-![Before and after: the same hall with seven placement errors, then after the audit's fix](docs/proof/before_after_web.jpg)
+![Before and after: a science lab with planted placement errors, then after the audit's fix](docs/proof/lab/before_after_web.jpg)
 
-*Left: a demo hall with seven deliberate placement errors of the kind agents
-make. Right: the same file after `layout_audit.py --fix` was applied through
-the Blender adapter. Top row is the player's view from the door; bottom row is
-a top view with the focal axis and a 1 m grid.
-[Full-size PNG](docs/proof/before_after.png).*
+*Science lab. Planted: demo table 30 cm off the axis and turned 8°, the
+front-right station 30 cm into the centre aisle, a microscope turned 20°,
+another floating 10 cm, a stool 30 cm off its bench, a window 40 cm high, a
+poster 45 cm out of step. Audit: 11 findings before, 0 after.*
+
+![Before and after: a round puzzle chamber with planted errors, then after the fix](docs/proof/ring/before_after_web.jpg)
+
+*Ring chamber. Planted: one pedestal 7° along the ring (gaps of 52° and 38°
+instead of 45°), one 30 cm outside the ring, one floating 10 cm, one turned
+20° away from the centre, the centre device turned 12°, one brazier 40 cm
+further in than its partner, the exit gate 30 cm off the axis. Audit: 8
+findings before, 0 after.*
+
+![Before and after: a temple hall with seven small errors, then after the fix](docs/proof/before_after_web.jpg)
+
+*Temple hall. Planted: hero 18 cm off the axis and turned 7°, a pillar 12 cm
+out of step, a brazier 4 cm high, a bench turned 3°, the back arch 6 cm off
+the axis, a bench 7 cm ahead of its partner. Audit: 7 findings before, 0
+after. Most of these are too small to see in the eye view.*
+
+In each image the left half is the file as built, with the errors, and the
+right half is the same file after `layout_audit.py --fix` was applied through
+the Blender adapter. Top row: the player's view from the entrance. Bottom
+row: a top view with the focal axis and a 1 m grid; rings mark the objects
+the audit flagged (red) and moved (green). Details in [Proof](#proof).
 
 ## The problem
 
@@ -54,7 +74,7 @@ scene. You can also name it: "use the level-composition skill".
 ## Usage
 
 The audit runs on a JSON export of the scene. Tag the objects that have a
-layout relationship (hero, mirror pair, row, height group), export, audit,
+layout relationship (hero, mirror pair, row, ring, height group), export, audit,
 apply the fix.
 
 ```sh
@@ -68,7 +88,7 @@ found. Python 3 standard library only.
 
 ### Blender
 
-Tags are custom properties named `lc_role`, `lc_pair`, `lc_row`, `lc_level`
+Tags are custom properties named `lc_role`, `lc_pair`, `lc_row`, `lc_ring`, `lc_level`
 and so on. An Empty with `lc_role = "layout"` marks the axis (location = origin,
 local +Y = forward); an Empty with `lc_role = "arrival"` marks the door.
 
@@ -118,15 +138,19 @@ and read the fixed file back.
 | `mirror_mismatch` | Two paired objects are not mirror images across the axis (position, height, yaw) | 1 cm, 0.5° |
 | `row_misaligned` | A member of a row is out of line | 1 cm |
 | `uneven_spacing` | Gaps in a row differ from the mean gap | 2 % |
-| `height_mismatch` | Objects in one row or height group sit at different heights | 1 cm |
+| `ring_off_radius` | A ring member is not at the ring's radius | 1 cm |
+| `ring_uneven_spacing` | A ring member is off its slot (slots are 360°/n apart) | 1 cm of arc |
+| `ring_not_facing_centre` | A ring member is not turned toward the ring's centre | 0.5° |
+| `height_mismatch` | Objects in one row, ring or height group sit at different heights | 1 cm |
 | `row_rotation_mismatch` | A member of a row is turned differently from the rest | 0.5° |
 | `off_grid` | A floor position is not on the grid (a row moves as one unit, so only its first member is checked) | 0.25 m grid, 1 cm |
 | `rotation_not_snapped` | A rotation is not on the step | 15° step, 0.5° |
 
 It also gives advice it does not fix: a row whose gap is not a multiple of
 the grid, the hero more than 15° off the view from the arrival point, an arrival point off the axis, interactive surfaces
-outside 0.8 to 1.4 m, pairs without exactly two members, and a list of
-objects tagged as intentionally asymmetric.
+outside 0.8 to 1.4 m, pairs without exactly two members, rings with a
+different member count than declared, and a list of objects tagged as
+intentionally asymmetric.
 
 The skill itself (SKILL.md and `references/`) covers what the audit cannot
 check: choosing the axis, balancing a room that should not be mirrored, VR
@@ -135,13 +159,73 @@ text, teach then test then twist).
 
 ## Proof
 
-Everything in [docs/proof](docs/proof) comes from one run of
-`tools/proof/run_proof.sh` in headless Blender 4.5. Lighting is Blender's
-procedural sky plus a sun and the braziers' point lights. The script builds the
-intended hall from primitives, builds a BEFORE copy with these changes,
-exports it, audits it, applies `--fix` to the BEFORE `.blend` through the
-Blender adapter, exports again, audits again, and renders both files with
-Cycles from the same cameras.
+Everything in [docs/proof](docs/proof) comes from `tools/proof/run_proof.sh`
+in headless Blender 4.5. For each example the script builds the intended
+layout from primitives, builds a BEFORE copy with the planted errors listed
+below, exports it, audits it, applies `--fix` to the BEFORE `.blend` through
+the Blender adapter, exports again, audits again, compares every object with
+the intended layout, and renders both files with Cycles from the same two
+cameras. The errors imitate what an agent typing coordinates gets wrong. Their
+exact values live in `tools/proof/lab_scene.py`, `tools/proof/ring_scene.py`
+and `tools/proof/build_demo.py`, and the tests check that each one is found
+with that value and that nothing else is flagged.
+
+### Science lab
+
+[docs/proof/lab](docs/proof/lab): twelve benches in four columns and three
+rows with a 1.4 m centre aisle on the focal axis. Each bench has a
+microscope, a desk lamp and a stool. The demo table and the whiteboard sit on
+the axis; windows run along the left wall, cabinets with posters above them
+along the right. Lit by ceiling panels.
+
+| Object | Change in BEFORE |
+|---|---|
+| Demo_Table (hero) | 30 cm right of the axis, turned 8° |
+| Bench, microscope, lamp and stool at row 1, column 3 | all 30 cm left, into the centre aisle |
+| Scope_r1_c2 | turned 20° |
+| Scope_r2_c3 | 10 cm above the bench top |
+| Stool_r2_c2 | 30 cm right of its bench |
+| Window_L2 | 40 cm higher than the other three windows |
+| Poster_R2 | 45 cm forward, so the gaps are 2.95 m and 2.05 m instead of 2.5 m |
+
+[audit_before/report.md](docs/proof/lab/audit_before/report.md) has 11
+findings on 10 objects, each with the delta above; the moved station counts
+once per object.
+[audit_after/report.md](docs/proof/lab/audit_after/report.md) has none, and
+[residuals.md](docs/proof/lab/residuals.md) shows every object back on the
+intended layout.
+
+### Ring chamber
+
+[docs/proof/ring](docs/proof/ring): a round chamber 17 m across. Eight
+pedestals stand on a 4 m ring at 22.5° + k × 45°, each over a square floor
+socket and turned to face the puzzle device in the centre. The device faces
+the entrance, two braziers flank the entrance path, and an exit gate stands
+on the axis in the far wall. Lit by the procedural sky, a sun and the
+braziers.
+
+| Object | Change in BEFORE |
+|---|---|
+| Pedestal_2 | at 74.5° instead of 67.5° (moved along the ring and turned with it), so the gaps are 52° and 38° |
+| Pedestal_5 | 30 cm outside the ring |
+| Pedestal_4 | 10 cm above the floor |
+| Pedestal_7 | turned 20° away from the centre |
+| Puzzle_Device (hero) | turned 12° |
+| Brazier_R | 40 cm further in than Brazier_L |
+| Exit_Gate | 30 cm left of the axis |
+
+[audit_before/report.md](docs/proof/ring/audit_before/report.md) has 8
+findings on 7 objects. Pedestal_2 gets two: the fix moves it back to its slot,
+then turns it 7° so it faces the centre from there.
+[audit_after/report.md](docs/proof/ring/audit_after/report.md) has none, and
+[residuals.md](docs/proof/ring/residuals.md) shows every object back on the
+intended layout. The three ring rules were added to the audit for this
+example; the hall and the lab do not use them.
+
+### Temple hall
+
+The first example, in [docs/proof](docs/proof). A hall with two rows of
+pillars, benches, braziers and a puzzle pedestal on the axis.
 
 | Object | Change in BEFORE |
 |---|---|
@@ -152,33 +236,33 @@ Cycles from the same cameras.
 | Back_Arch | 6 cm left of the axis |
 | Bench_R1 | 7 cm forward of its partner |
 
-Results:
+[audit_before/report.md](docs/proof/audit_before/report.md) has 7 findings on
+6 objects, [audit_after/report.md](docs/proof/audit_after/report.md) none,
+and [residuals.md](docs/proof/residuals.md) shows every object within
+0.001 cm and 0.001° of the intended design. Changes of 4 cm or 3° are hard to
+see in the eye view; that is what the lab and ring examples are for. The
+full-size PNGs are kept for this example only
+([before_after.png](docs/proof/before_after.png)); the other two keep the
+1600 px JPEG.
 
-- [audit_before/report.md](docs/proof/audit_before/report.md): 7 findings on
-  6 objects, each with the exact delta listed above.
-  [layout.svg](docs/proof/audit_before/layout.svg) is the plan view.
-- [audit_after/report.md](docs/proof/audit_after/report.md): 0 findings.
-- [residuals.md](docs/proof/residuals.md): after the fix, every object is
-  within 0.001 cm and 0.001° of the intended design.
+All three demos are built to be fixable: the intended layouts sit on the grid
+and their pairs, rows and rings agree with each other. A real level with
+conflicting tags can need more than one pass or a human decision.
 
-Some of the changes (4 cm, 3°) are hard to see in the eye-level render. That
-is the point of measuring instead of eyeballing, but it also means the image
-alone undersells them; the reports have the numbers. The demo is built to be
-fixable: its intended layout sits on the grid and its pairs and rows are
-consistent. A real level with conflicting tags can need more than one pass or
-a human decision.
-
-To rebuild it:
+To rebuild them (one Blender process at a time, a few minutes on an Apple
+silicon laptop):
 
 ```sh
 BLENDER=/path/to/blender LC_TEXTURES=/path/to/polyhaven-textures sh tools/proof/run_proof.sh
+# or only some: sh tools/proof/run_proof.sh lab ring
 ```
 
-`LC_TEXTURES` is optional. The renders used the CC0 Poly Haven textures
-[Stone Tiles 02](https://polyhaven.com/a/stone_tiles_02),
+`LC_TEXTURES` is optional. The hall and the ring chamber used the CC0 Poly
+Haven textures [Stone Tiles 02](https://polyhaven.com/a/stone_tiles_02),
 [Rock Face 03](https://polyhaven.com/a/rock_face_03) and
 [Metal Plate](https://polyhaven.com/a/metal_plate); they are not included in
-this repository. Without them the script uses plain colours.
+this repository. Without them the script uses plain colours. The lab uses no
+image textures.
 
 ## Tests
 
@@ -186,23 +270,27 @@ this repository. Without them the script uses plain colours.
 python3 -m unittest discover -s tests -v
 ```
 
-27 tests: the rules one by one, the seven demo perturbations (each must be
-found with the right delta, and nothing else flagged), `audit(fix(x))` is
-clean, `fix(fix(x)) == fix(x)`, the Unity and Godot axis conventions, a
-rotated axis, the command line, and a Blender round trip that is skipped when
-Blender is not installed. They pass on Python 3.11 (Blender's bundled Python)
-and 3.15.
+42 tests: the rules one by one, including the ring rules (spacing,
+radius, facing, height, a member across the 0°/360° seam, facing out or not
+at all, a ring without a centre marker, the count advice, a Unity-frame ring);
+the planted errors of all three demos (each must be found with the right
+delta, and nothing else flagged), also on the Blender exports committed in
+`docs/proof`; `audit(fix(x))` is clean and `fix(fix(x)) == fix(x)`; the Unity
+and Godot axis conventions; a rotated axis; the command line; and a Blender
+round trip per demo that is skipped when Blender is not installed. They pass
+on Python 3.11 (Blender's bundled Python) and 3.15.
 
 ## What is verified and what is not
 
 - The audit, its tests and the Blender adapter have been run, including the
   full proof pipeline above in Blender 4.5.3.
-- The Unity adapter compiles against the Unity 6000.5 reference assemblies
-  (`UnityEngine.CoreModule`, `UnityEditor.CoreModule`,
-  `UnityEngine.JSONSerializeModule`) with `mcs`, but it has not been run
-  inside the Unity Editor. Treat it as untested until someone does.
+- The Unity adapter, including its ring fields, compiles against the Unity
+  6000.5 reference assemblies (`UnityEngine.CoreModule`,
+  `UnityEditor.CoreModule`, `UnityEngine.JSONSerializeModule`) with `mcs`,
+  but it has not been run inside the Unity Editor. Treat it as untested until
+  someone does.
 - The Godot adapter has not been run or parsed by Godot (or by any GDScript
-  linter). Expect small fixes.
+  linter). Expect small fixes. The same goes for its ring tags.
 - The `npx skills` and `/plugin` commands were checked against a local copy
   (`npx skills add <path> --list` finds the skill; `claude plugin validate`
   passes for the plugin and marketplace files). The GitHub forms are
@@ -226,8 +314,9 @@ skills/level-composition/
   scripts/layout_audit.py  the audit (stdlib Python)
   adapters/                Blender, Unity, Godot export and apply
 tests/                     unittest suite
-tools/proof/               demo scene, renders and the pipeline script
-docs/proof/                before/after images and audit reports
+tools/proof/               demo scenes, renders and the pipeline script
+docs/proof/                temple hall images and audit reports
+docs/proof/lab/, ring/     the lab and ring chamber examples
 docs/LINKEDIN_POST.md      draft announcement
 ```
 

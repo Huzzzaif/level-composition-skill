@@ -54,6 +54,7 @@ DEFAULTS = {
 }
 
 AXIS_ROLES = ("hero", "axis")
+RING_FACING = ("in", "out", "none")
 
 
 def wrap180(a):
@@ -106,6 +107,9 @@ class Item(object):
         self.snap_rotation = not self.free and not tags.get("free_rotation", False)
         self.mirror_yaw = tags.get("mirror_yaw", True) is not False
         self.interact = bool(tags.get("interact", False))
+        self.ring = tags.get("ring")
+        # A ring member's position and yaw come from the ring, not the grid.
+        self.on_ring = self.ring is not None and self.role != "ring"
         self.u = self.v = self.h = 0.0
         self.yaw = 0.0          # relative to the axis heading
         self.other_rot = {}     # non-yaw Euler components, absolute degrees
@@ -165,6 +169,7 @@ class Scene(object):
                 self.arrival["dir"] = (du, dv)
             else:
                 self.arrival["dir"] = (0.0, 1.0)
+        self.rings = {}  # ring id -> (centre u, centre v, radius), filled by rule_rings
         self.items = []
         for i, raw in enumerate(doc.get("objects") or []):
             it = Item(raw, i)
@@ -331,6 +336,113 @@ def rule_rows(sc):
     return out
 
 
+def _ring_angle(du, dv):
+    """Angle of an offset in the axis frame: 0 = forward, 90 = right."""
+    return math.degrees(math.atan2(du, dv)) % 360.0
+
+
+def _facing_yaw(sc, it, cu, cv):
+    """Yaw relative to the axis that turns the item's front toward (cu, cv)."""
+    du, dv = cu - it.u, cv - it.v
+    wa = du * sc.right[0] + dv * sc.fwd[0]
+    wb = du * sc.right[1] + dv * sc.fwd[1]
+    return wrap180(sc.frame["heading"](wa, wb) - sc.axis_heading)
+
+
+def rule_rings(sc, advice):
+    """Ring members: one radius, equal angular steps, one height, facing the centre.
+
+    The centre is the object tagged role "ring" with the same ring id (its
+    optional tags ring_radius, ring_count and ring_facing apply), or the mean
+    of the members when there is no such marker. The radius is ring_radius or
+    the median member distance; the angular step is 360 / members; the phase
+    is the median of each member's offset from its slot.
+    """
+    out = []
+    markers, groups = {}, {}
+    for it in sc.items:
+        if it.ring is None or not _constrained(it):
+            continue
+        if it.role == "ring":
+            markers[it.ring] = it
+        else:
+            groups.setdefault(it.ring, []).append(it)
+    for rid in sorted(groups, key=str):
+        members = groups[rid]
+        mk = markers.get(rid)
+        mtags = mk.tags if mk is not None else {}
+        if mk is not None:
+            cu, cv = mk.u, mk.v
+        else:
+            cu = sum(m.u for m in members) / len(members)
+            cv = sum(m.v for m in members) / len(members)
+        n = len(members)
+        want = mtags.get("ring_count")
+        if want is not None and int(want) != n and advice is not None:
+            advice.append(_advice("ring_count", None, str(rid),
+                                  "ring '%s' has %d members; ring_count says %d"
+                                  % (rid, n, int(want))))
+        if n < 3:
+            if advice is not None:
+                advice.append(_advice("ring_count", None, str(rid),
+                                      "ring '%s' has %d members; a ring needs 3 or more"
+                                      % (rid, n)))
+            continue
+        dists = [math.hypot(m.u - cu, m.v - cv) for m in members]
+        radius = float(mtags.get("ring_radius") or median(dists))
+        # 1. radius
+        for m, d in zip(members, dists):
+            if abs(d - radius) > sc.tol_pos and d > 1e-9:
+                before = m.state()
+                k = radius / d
+                m.u, m.v = cu + (m.u - cu) * k, cv + (m.v - cv) * k
+                out.append(_finding("ring_off_radius", m,
+                                    "%s is %.1f cm %s the %.3f m radius of ring '%s'"
+                                    % (m.name, abs(d - radius) * 100,
+                                       "outside" if d > radius else "inside",
+                                       radius, rid), before, m.state()))
+        # 2. equal angular steps
+        step = 360.0 / n
+        members.sort(key=lambda m: _ring_angle(m.u - cu, m.v - cv))
+        ang = [_ring_angle(m.u - cu, m.v - cv) for m in members]
+        res = [wrap180(a - i * step) for i, a in enumerate(ang)]
+        phase = wrap180(res[0] + median([wrap180(r - res[0]) for r in res]))
+        gaps = [(ang[(i + 1) % n] - ang[i]) % 360.0 for i in range(n)]
+        for i, m in enumerate(members):
+            target = phase + i * step
+            off = wrap180(ang[i] - target)
+            if abs(math.radians(off)) * radius > sc.tol_pos:
+                before = m.state()
+                t = math.radians(target)
+                m.u, m.v = cu + radius * math.sin(t), cv + radius * math.cos(t)
+                out.append(_finding(
+                    "ring_uneven_spacing", m,
+                    "ring '%s' angular gaps are [%s] deg (should be %g); %s is %.1f deg "
+                    "off its slot" % (rid, ", ".join("%.1f" % g for g in gaps), step,
+                                      m.name, off), before, m.state()))
+        # 3. one height
+        out.extend(_equalise_height(sc, members, "ring '%s'" % rid))
+        # 4. facing the centre
+        facing = mtags.get("ring_facing", "in")
+        if facing not in RING_FACING:
+            raise ValueError("ring_facing must be one of %s" % ", ".join(RING_FACING))
+        if facing != "none":
+            for m in members:
+                target = _facing_yaw(sc, m, cu, cv) + (180.0 if facing == "out" else 0.0)
+                off = wrap180(m.yaw - target)
+                if m.snap_rotation and abs(off) > sc.tol_rot:
+                    before = m.state()
+                    m.yaw = wrap180(target)
+                    out.append(_finding("ring_not_facing_centre", m,
+                                        "%s is turned %.1f deg away from %s the centre "
+                                        "of ring '%s'" % (m.name, abs(off),
+                                                          "facing" if facing == "in"
+                                                          else "facing away from", rid),
+                                        before, m.state()))
+        sc.rings[rid] = (cu, cv, radius)
+    return out
+
+
 def _cleanliness(sc, it):
     """How many of an item's values already sit on the declared steps."""
     score = 0
@@ -455,7 +567,7 @@ def rule_grid(sc):
         for m in members:
             moved.add(m)
     for it in sc.items:
-        if it in moved or not it.use_grid:
+        if it in moved or not it.use_grid or (it.on_ring and _constrained(it)):
             continue
         before = it.state()
         du = _grid_shift(sc, it.u)
@@ -474,7 +586,7 @@ def rule_rotation(sc):
     if sc.rot_step <= 0:
         return out
     for it in sc.items:
-        if not it.snap_rotation:
+        if not it.snap_rotation or (it.on_ring and _constrained(it)):
             continue
         before = it.state()
         target = wrap180(snap(it.yaw, sc.rot_step))
@@ -558,6 +670,7 @@ def run(doc, max_passes=4):
         pass_findings = []
         pass_findings += rule_axis(sc)
         pass_findings += rule_rows(sc)
+        pass_findings += rule_rings(sc, advice if not findings else None)
         pass_findings += rule_levels(sc)
         pass_findings += rule_pairs(sc, advice if not findings else [])
         pass_findings += rule_grid(sc)
@@ -632,6 +745,9 @@ RULE_TITLES = [
     ("off_axis", "Off-axis hero or axis objects"),
     ("not_square_to_axis", "Hero or axis objects not square to the axis"),
     ("mirror_mismatch", "Mirror-pair mismatches"),
+    ("ring_off_radius", "Ring members off the radius"),
+    ("ring_uneven_spacing", "Uneven angular spacing on a ring"),
+    ("ring_not_facing_centre", "Ring members not facing the centre"),
     ("row_misaligned", "Row members out of line"),
     ("uneven_spacing", "Uneven spacing in rows"),
     ("height_mismatch", "Misaligned heights"),
@@ -813,6 +929,13 @@ def render_svg(sc, findings, title=""):
                                               "1" if major else "0.5"))
     o.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#d0342c" '
              'stroke-width="1.5" stroke-dasharray="8 5"/>' % (X(0), Y(vmax), X(0), Y(vmin)))
+    for rid in sorted(sc.rings, key=str):
+        cu, cv, radius = sc.rings[rid]
+        o.append('<circle cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="#1f6fb2" '
+                 'stroke-width="1.2" stroke-dasharray="6 4"/>'
+                 % (X(cu), Y(cv), radius * scale))
+        o.append('<text x="%.1f" y="%.1f" font-size="10" fill="#1f6fb2" '
+                 'text-anchor="middle">ring %s</text>' % (X(cu), Y(cv + radius) - 4, _xml(rid)))
     flagged = set(f["object"] for f in findings)
     fixed_shift = {}
     for it in sc.items:

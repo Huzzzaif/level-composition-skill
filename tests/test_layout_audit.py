@@ -319,6 +319,206 @@ class Frames(unittest.TestCase):
         self.assertAlmostEqual(findings[0]["delta"]["lateral_cm"], -10.0, places=4)
 
 
+def ring_doc(n=8, radius=4.0, phase=22.5, marker=True, facing=None, frame="blender",
+             centre=(0.0, 0.0)):
+    """n objects on a ring around centre, each turned to face it."""
+    cu, cv = centre
+    objs = []
+    if marker:
+        tags = {"role": "ring", "ring": "r", "ring_radius": radius, "ring_count": n}
+        if facing is not None:
+            tags["ring_facing"] = facing
+        objs.append(obj("centre", world(cu, cv, frame), tags=tags, size=(0, 0, 0),
+                        frame=frame))
+    for k in range(n):
+        a = math.radians(phase + k * 360.0 / n)
+        u, v = cu + radius * math.sin(a), cv + radius * math.cos(a)
+        # heading from the member toward the centre, in this frame's convention
+        yaw = la.FRAMES[frame]["heading"](*_world_dir(cu - u, cv - v, frame))
+        objs.append(obj("p%d" % (k + 1), world(u, v, frame), yaw=yaw, tags={"ring": "r"},
+                        frame=frame))
+    fwd = [0, 1, 0] if frame == "blender" else [0, 0, 1]
+    return {"format": la.FORMAT, "frame": frame,
+            "layout": {"origin": [0, 0, 0], "forward": fwd}, "objects": objs}
+
+
+def world(u, v, frame):
+    """Axis-frame (u, v) to a world position for an axis along +y (Blender) or +z."""
+    return (u, v, 0.0) if frame == "blender" else (u, 0.0, v)
+
+
+def _world_dir(du, dv, frame):
+    return (du, dv)  # both frames here have u along world x and v along the axis
+
+
+def set_ring(doc, oid, angle, radius=4.0):
+    o = find(doc, oid)
+    a = math.radians(angle)
+    pos = world(radius * math.sin(a), radius * math.cos(a), doc["frame"])
+    o["position"] = list(pos)
+
+
+class Rings(unittest.TestCase):
+    def test_clean_ring_has_no_findings(self):
+        # 22.5 deg phase: positions are off the grid and yaws off the 15 deg
+        # step, and ring members are exempt from both.
+        for frame in ("blender", "unity"):
+            _sc, findings, advice = la.run(ring_doc(frame=frame))
+            self.assertEqual(findings, [], frame)
+            self.assertEqual(advice, [], frame)
+
+    def test_uneven_angular_spacing(self):
+        doc = ring_doc()
+        set_ring(doc, "p2", 74.5)  # slot is 67.5: gaps 52 and 38 deg
+        _sc, findings, _a = la.run(doc)
+        sp = [f for f in findings if f["rule"] == "ring_uneven_spacing"]
+        self.assertEqual([f["object"] for f in sp], ["p2"])
+        self.assertIn("52.0, 38.0", sp[0]["message"])
+        d = sp[0]["delta"]
+        self.assertAlmostEqual(math.hypot(d["lateral_cm"], d["forward_cm"]),
+                               2 * 400 * math.sin(math.radians(3.5)), places=3)
+        # its yaw was left at the slot's value, so back in the slot it faces
+        # the centre again and nothing else is reported
+        self.assertEqual(len(findings), 1)
+
+    def test_off_radius(self):
+        doc = ring_doc()
+        set_ring(doc, "p5", 202.5, radius=4.3)
+        _sc, findings, _a = la.run(doc)
+        self.assertEqual([(f["rule"], f["object"]) for f in findings],
+                         [("ring_off_radius", "p5")])
+        d = findings[0]["delta"]
+        self.assertAlmostEqual(math.hypot(d["lateral_cm"], d["forward_cm"]), 30.0, places=4)
+        self.assertGreater(d["forward_cm"], 0)  # p5 is south of the centre; moves in
+
+    def test_not_facing_centre(self):
+        for frame in ("blender", "unity"):
+            doc = ring_doc(frame=frame)
+            yi = la.FRAMES[frame]["yaw"]
+            find(doc, "p7")["rotation"][yi] += 20.0
+            _sc, findings, _a = la.run(doc)
+            self.assertEqual([(f["rule"], f["object"]) for f in findings],
+                             [("ring_not_facing_centre", "p7")], frame)
+            self.assertAlmostEqual(findings[0]["delta"]["yaw_deg"], -20.0, places=4)
+
+    def test_height(self):
+        doc = ring_doc()
+        find(doc, "p4")["position"][2] = 0.1
+        _sc, findings, _a = la.run(doc)
+        self.assertEqual([(f["rule"], f["object"]) for f in findings],
+                         [("height_mismatch", "p4")])
+        self.assertAlmostEqual(findings[0]["delta"]["up_cm"], -10.0, places=4)
+
+    def test_member_across_the_wrap(self):
+        # phase 0: p1 sits at 0 deg; move it to 357 deg (just left of the axis)
+        doc = ring_doc(n=6, phase=0.0)
+        set_ring(doc, "p1", -3.0)
+        sc, findings, _a = la.run(doc)
+        self.assertEqual(sorted(set(f["object"] for f in findings)), ["p1"])
+        fixed = la.fixed_document(sc)
+        self.assertAlmostEqual(find(fixed, "p1")["position"][0], 0.0, places=5)
+        self.assertAlmostEqual(find(fixed, "p1")["position"][1], 4.0, places=5)
+
+    def test_facing_out_and_none(self):
+        doc = ring_doc(facing="out")
+        _sc, findings, _a = la.run(doc)
+        self.assertEqual(len([f for f in findings if f["rule"] == "ring_not_facing_centre"]), 8)
+        doc = ring_doc(facing="none")
+        find(doc, "p3")["rotation"][2] += 33.0
+        _sc, findings, _a = la.run(doc)
+        self.assertEqual(findings, [])
+
+    def test_centre_without_marker_is_the_mean(self):
+        doc = ring_doc(marker=False, centre=(1.0, 6.0))
+        _sc, findings, _a = la.run(doc)
+        self.assertEqual(findings, [])
+        set_ring(doc, "p3", 0)  # breaks the ring; the audit must still run
+        la.run(doc)
+
+    def test_count_advice(self):
+        doc = ring_doc()
+        doc["objects"] = [o for o in doc["objects"] if o["id"] != "p8"]
+        _sc, _f, advice = la.run(doc)
+        self.assertIn("ring_count", [a["rule"] for a in advice])
+
+    def test_fix_is_clean_and_stable(self):
+        doc = ring_doc()
+        set_ring(doc, "p2", 74.5)
+        set_ring(doc, "p5", 202.5, radius=4.3)
+        find(doc, "p7")["rotation"][2] += 20.0
+        sc, _f, _a = la.run(doc)
+        once = la.fixed_document(sc)
+        clean = ring_doc()
+        for o in clean["objects"]:
+            f = find(once, o["id"])
+            for k in range(3):
+                self.assertAlmostEqual(f["position"][k], o["position"][k], places=5)
+                self.assertAlmostEqual(la.wrap180(f["rotation"][k] - o["rotation"][k]), 0,
+                                       places=5)
+        sc2, findings2, _a2 = la.run(once)
+        self.assertEqual(findings2, [])
+
+
+PROOF = os.path.join(HERE, "..", "tools", "proof")
+sys.path.insert(0, PROOF)
+import lab_scene  # noqa: E402
+import ring_scene  # noqa: E402
+
+
+class ProofScenes(unittest.TestCase):
+    """The lab and ring proof scenes: every planted error is found with its
+    exact delta, nothing else is flagged, and the fix restores the design."""
+
+    def check(self, doc, module):
+        sc, findings, advice = la.run(doc)
+        got = sorted((f["rule"], f["object"]) for f in findings)
+        want = sorted((r, o) for r, o, _d in module.EXPECTED)
+        self.assertEqual(got, want)
+        for rule, oid, delta in module.EXPECTED:
+            if delta is None:
+                continue
+            f = [x for x in findings if x["rule"] == rule and x["object"] == oid][0]
+            d = f["delta"]
+            for key, val in zip(("lateral_cm", "forward_cm", "up_cm", "yaw_deg"), delta):
+                self.assertAlmostEqual(d[key], val, places=2, msg="%s %s %s" % (rule, oid, key))
+        self.assertEqual([a for a in advice if a["rule"] != "intentional_asymmetry"], [])
+        planted = set(p[0] for p in module.PERTURBATIONS)
+        self.assertEqual(planted, set(f["object"] for f in findings))
+        return sc
+
+    def check_fix(self, sc, design):
+        fixed = la.fixed_document(sc)
+        for o in design["objects"]:
+            f = find(fixed, o["id"])
+            for k in range(3):
+                self.assertAlmostEqual(f["position"][k], o["position"][k], places=4,
+                                       msg=o["id"])
+                self.assertAlmostEqual(la.wrap180(f["rotation"][k] - o["rotation"][k]), 0.0,
+                                       places=3, msg=o["id"])
+        _sc, findings, _a = la.run(fixed)
+        self.assertEqual(findings, [])
+
+    def test_lab(self):
+        self.assertEqual(la.run(lab_scene.document("design"))[1], [])
+        sc = self.check(lab_scene.document("before"), lab_scene)
+        self.check_fix(sc, lab_scene.document("design"))
+
+    def test_ring(self):
+        self.assertEqual(la.run(ring_scene.document("design"))[1], [])
+        sc = self.check(ring_scene.document("before"), ring_scene)
+        self.check_fix(sc, ring_scene.document("design"))
+
+    def test_committed_blender_exports(self):
+        # the scene_before.json files in docs/proof come from the Blender
+        # adapter, with measured bounds; they must give the same findings
+        for name, module in (("lab", lab_scene), ("ring", ring_scene)):
+            path = os.path.join(HERE, "..", "docs", "proof", name, "scene_before.json")
+            if not os.path.exists(path):
+                continue
+            with open(path) as fh:
+                self.check(json.load(fh), module)
+
+
 class Cli(unittest.TestCase):
     def test_cli_writes_reports_and_fix(self):
         with tempfile.TemporaryDirectory() as tmp:

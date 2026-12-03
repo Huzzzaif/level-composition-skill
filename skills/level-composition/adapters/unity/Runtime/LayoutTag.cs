@@ -11,7 +11,7 @@ namespace LevelComposition
     [DisallowMultipleComponent]
     public class LayoutTag : MonoBehaviour
     {
-        [Tooltip("hero, axis, layout, arrival, or empty")]
+        [Tooltip("hero, axis, ring, layout, arrival, or empty")]
         public string role = "";
         [Tooltip("Mirror pair id: exactly two objects, one each side of the axis")]
         public string pair = "";
@@ -19,6 +19,8 @@ namespace LevelComposition
         public string row = "";
         [Tooltip("Height group id: objects that share one height")]
         public string level = "";
+        [Tooltip("Ring id: objects on one circle, evenly spaced, facing its centre. The centre object has role 'ring' and the same id.")]
+        public string ring = "";
         [Tooltip("If not empty, the object is left out of symmetry rules. Say why.")]
         public string asymmetric = "";
         [Tooltip("Skip grid and rotation snapping")]
@@ -33,6 +35,12 @@ namespace LevelComposition
         public bool interact;
         [Tooltip("This member is the reference for its pair")]
         public bool anchor;
+
+        [Header("Only used on a ring centre (role 'ring'); 0 = measure")]
+        public float ringRadius;
+        public int ringCount;
+        [Tooltip("in, out or none")]
+        public string ringFacing = "in";
 
         [Header("Only used on the layout object")]
         public float grid = 0.25f;

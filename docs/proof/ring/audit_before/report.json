@@ -1,0 +1,342 @@
+{
+  "format": "level-composition/1/report",
+  "source": "before.json",
+  "frame": "blender",
+  "settings": {
+    "grid_m": 0.25,
+    "rotation_step_deg": 15.0,
+    "tolerance_position_m": 0.01,
+    "tolerance_rotation_deg": 0.5,
+    "tolerance_spacing": 0.02
+  },
+  "objects": 13,
+  "finding_count": 8,
+  "counts": {
+    "not_square_to_axis": 1,
+    "off_axis": 1,
+    "ring_off_radius": 1,
+    "ring_uneven_spacing": 1,
+    "height_mismatch": 1,
+    "ring_not_facing_centre": 2,
+    "mirror_mismatch": 1
+  },
+  "findings": [
+    {
+      "rule": "not_square_to_axis",
+      "object": "Puzzle_Device",
+      "name": "Puzzle_Device",
+      "severity": "error",
+      "message": "Puzzle_Device is turned 12.0 deg away from the axis",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -12.000001
+      }
+    },
+    {
+      "rule": "off_axis",
+      "object": "Exit_Gate",
+      "name": "Exit_Gate",
+      "severity": "error",
+      "message": "Exit_Gate is 30.0 cm left of the focal axis",
+      "delta": {
+        "lateral_cm": 30.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "ring_off_radius",
+      "object": "Pedestal_5",
+      "name": "Pedestal_5",
+      "severity": "error",
+      "message": "Pedestal_5 is 30.0 cm outside the 4.000 m radius of ring 'pedestals'",
+      "delta": {
+        "lateral_cm": 11.480508,
+        "forward_cm": 27.716395,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "ring_uneven_spacing",
+      "object": "Pedestal_2",
+      "name": "Pedestal_2",
+      "severity": "error",
+      "message": "ring 'pedestals' angular gaps are [52.0, 38.0, 45.0, 45.0, 45.0, 45.0, 45.0, 45.0] deg (should be 45); Pedestal_2 is 7.0 deg off its slot",
+      "delta": {
+        "lateral_cm": -15.900377,
+        "forward_cm": 46.17795,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "height_mismatch",
+      "object": "Pedestal_4",
+      "name": "Pedestal_4",
+      "severity": "error",
+      "message": "Pedestal_4 is 10.0 cm higher than the rest of ring 'pedestals'",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": -10.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "ring_not_facing_centre",
+      "object": "Pedestal_2",
+      "name": "Pedestal_2",
+      "severity": "error",
+      "message": "Pedestal_2 is turned 7.0 deg away from facing the centre of ring 'pedestals'",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": 6.999992
+      }
+    },
+    {
+      "rule": "ring_not_facing_centre",
+      "object": "Pedestal_7",
+      "name": "Pedestal_7",
+      "severity": "error",
+      "message": "Pedestal_7 is turned 20.0 deg away from facing the centre of ring 'pedestals'",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -20.000009
+      }
+    },
+    {
+      "rule": "mirror_mismatch",
+      "object": "Brazier_R",
+      "name": "Brazier_R",
+      "severity": "error",
+      "message": "Brazier_R does not mirror Brazier_L across the axis",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": -40.0,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    }
+  ],
+  "advice": [],
+  "suggested": [
+    {
+      "object": "Puzzle_Device",
+      "name": "Puzzle_Device",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "from_position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        12.000001
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -12.000001
+      }
+    },
+    {
+      "object": "Pedestal_2",
+      "name": "Pedestal_2",
+      "position": [
+        3.695518,
+        1.530733,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        112.499996
+      ],
+      "from_position": [
+        3.854522,
+        1.068954,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        105.500004
+      ],
+      "total_delta": {
+        "lateral_cm": -15.900377,
+        "forward_cm": 46.17795,
+        "up_cm": 0.0,
+        "yaw_deg": 6.999992
+      }
+    },
+    {
+      "object": "Pedestal_4",
+      "name": "Pedestal_4",
+      "position": [
+        1.530734,
+        -3.695518,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        22.500007
+      ],
+      "from_position": [
+        1.530734,
+        -3.695518,
+        0.1
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        22.500007
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": -10.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Pedestal_5",
+      "name": "Pedestal_5",
+      "position": [
+        -1.530734,
+        -3.695518,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -22.500007
+      ],
+      "from_position": [
+        -1.645539,
+        -3.972682,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -22.500007
+      ],
+      "total_delta": {
+        "lateral_cm": 11.480508,
+        "forward_cm": 27.716395,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Pedestal_7",
+      "name": "Pedestal_7",
+      "position": [
+        -3.695518,
+        1.530734,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -112.500004
+      ],
+      "from_position": [
+        -3.695518,
+        1.530734,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -92.499995
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -20.000009
+      }
+    },
+    {
+      "object": "Brazier_R",
+      "name": "Brazier_R",
+      "position": [
+        1.75,
+        -5.5,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "from_position": [
+        1.75,
+        -5.1,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": -40.0,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Exit_Gate",
+      "name": "Exit_Gate",
+      "position": [
+        0.0,
+        8.25,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "from_position": [
+        -0.3,
+        8.25,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "total_delta": {
+        "lateral_cm": 30.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    }
+  ]
+}
