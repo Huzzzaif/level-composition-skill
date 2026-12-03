@@ -409,14 +409,11 @@ on Python 3.11 (Blender's bundled Python) and 3.15.
 
 - The audit, its tests and the Blender adapter have been run, including the
   full proof pipeline above in Blender 4.5.3.
-- The Unity adapter, including its ring fields, compiles against the Unity
-  6000.5 reference assemblies (`UnityEngine.CoreModule`,
-  `UnityEditor.CoreModule`, `UnityEngine.JSONSerializeModule`) with `mcs`,
-  but it has not been run inside the Unity Editor. Treat it as untested until
-  someone does. The floor, sub-axis and support fields added for the stress
-  test (`floor`, `subaxis`, `restsOn`, `align`, `top`, `ringPhase`,
-  `ringAlign`) and the parents-first apply were compile-checked against the
-  6000.4.0f1 assemblies only.
+- The Unity adapter compiles with `mcs` against the Unity 6000.4.0f1
+  reference assemblies (an earlier compile check against 6000.5 could not be
+  reproduced). An adapted copy, which takes tags from an editor-side registry
+  instead of components, has run inside a Unity 6000.2 project. The version in
+  this repo has not been run inside the Editor, so treat it as untested.
 - Group drift is found through the sub-axis marker. If a wing's members
   moved and its marker did not (they are not its children in the engine),
   the audit fixes them member by member, and a drift over half a grid cell
