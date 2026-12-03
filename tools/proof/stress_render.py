@@ -79,9 +79,11 @@ def camera(name, lens):
 
 def label(cam, body, mats):
     white, backing = mats
-    a = rv.flat_rect(cam.name + "_LabelBack", -0.47, 0.452, -1.0, 0.84, 0.07, backing)
+    # along the bottom edge, out of the way of the walls and the sky
+    a = rv.flat_rect(cam.name + "_LabelBack", -0.47, -0.452, -1.0, 0.84, 0.07, backing)
     a.parent = cam
-    t = rv.text(cam.name + "_Label", body, 0.034, white, (-0.875, 0.44, -0.999), (0, 0, 0), cam)
+    t = rv.text(cam.name + "_Label", body, 0.034, white, (-0.875, -0.464, -0.999), (0, 0, 0),
+                cam)
     return [a, t]
 
 

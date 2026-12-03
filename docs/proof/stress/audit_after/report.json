@@ -27,7 +27,7 @@
       "object": "Reception_Desk",
       "name": "Reception_Desk",
       "severity": "advice",
-      "message": "excluded from symmetry rules: reception desk stands by the door on the right, on purpose",
+      "message": "excluded from symmetry rules: reception desk by the door on the right, angled to greet visitors",
       "delta": null
     }
   ],

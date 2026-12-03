@@ -1153,8 +1153,12 @@ def _footprint(sc, raw, shift=(0.0, 0.0)):
 def render_svg(sc, findings, title=""):
     """Top-down plan in the axis frame: up on the page is the forward axis."""
     pts = []
+    def footprint(it, shift=(0.0, 0.0)):
+        # a sub-axis marker's bounds cover its whole group; draw it as a point
+        return None if it.role == "subaxis" else _footprint(sc, it.raw, shift)
+
     for it in sc.items:
-        fp = _footprint(sc, it.raw)
+        fp = footprint(it)
         pts.extend(fp or [(it.start_main[0], it.start_main[1])])
     if sc.arrival is not None:
         pts.append((sc.arrival["u"], sc.arrival["v"]))
@@ -1235,7 +1239,7 @@ def render_svg(sc, findings, title=""):
     for it in sc.items:
         if it.role == "floor":
             continue
-        fp = _footprint(sc, it.raw)
+        fp = footprint(it)
         colour = "#d0342c" if it.id in flagged else "#5a5f66"
         if fp:
             o.append('<polygon points="%s" fill="%s" fill-opacity="0.18" stroke="%s" '
@@ -1244,13 +1248,14 @@ def render_svg(sc, findings, title=""):
         else:
             o.append('<circle cx="%.1f" cy="%.1f" r="3" fill="%s"/>'
                      % (X(it.start_main[0]), Y(it.start_main[1]), colour))
+        s = fixed_shift[it.id]
+        if fp and (abs(s[0]) > EPS_POS or abs(s[1]) > EPS_POS):
+            # fixed position, also for objects carried by a moved host
+            fp2 = footprint(it, s)
+            o.append('<polygon points="%s" fill="none" stroke="#2e8b57" '
+                     'stroke-width="1.2" stroke-dasharray="4 3"/>'
+                     % " ".join("%.1f,%.1f" % (X(u), Y(v)) for u, v in fp2))
         if it.id in flagged:
-            s = fixed_shift[it.id]
-            if fp and (abs(s[0]) > 1e-9 or abs(s[1]) > 1e-9):
-                fp2 = _footprint(sc, it.raw, s)
-                o.append('<polygon points="%s" fill="none" stroke="#2e8b57" '
-                         'stroke-width="1.2" stroke-dasharray="4 3"/>'
-                         % " ".join("%.1f,%.1f" % (X(u), Y(v)) for u, v in fp2))
             if fp:
                 us = [p[0] for p in fp]
                 vs = [p[1] for p in fp]

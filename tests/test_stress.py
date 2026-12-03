@@ -262,6 +262,46 @@ def table_doc(**item):
     return d
 
 
+def convert(doc, frame):
+    """The same scene written in the Unity or Godot frame.
+
+    Blender (x, y, z), yaw counter-clockwise -> Unity (x, z, y), yaw negated
+    (left-handed, front +Z); Godot (x, z, -y), same yaw (front -Z)."""
+    doc = copy.deepcopy(doc)
+
+    def p(v):
+        x, y, z = v
+        return [x, z, y] if frame == "unity" else [x, z, -y]
+
+    def yaw(r):
+        return [0.0, -r[2] if frame == "unity" else r[2], 0.0]
+
+    doc["frame"] = frame
+    doc["layout"]["origin"] = p(doc["layout"]["origin"])
+    doc["layout"]["forward"] = p(doc["layout"]["forward"])
+    for o in doc["objects"]:
+        o["position"] = p(o["position"])
+        o["rotation"] = yaw(o["rotation"])
+        lo, hi = p(o["bounds"]["min"]), p(o["bounds"]["max"])
+        o["bounds"] = {"min": [min(lo[k], hi[k]) for k in range(3)],
+                       "max": [max(lo[k], hi[k]) for k in range(3)]}
+    return doc
+
+
+class OtherFrames(unittest.TestCase):
+    def test_group_drift_and_supports_in_unity_and_godot(self):
+        before = wings_doc(drift=(0.4, 3.0, 5.5))
+        u, v, h, yaw, host, rel, top = before.local["Item_L_10"]
+        before.local["Item_L_10"] = (u, v, 0.05, 20.0, host, rel, top)
+        for frame in ("unity", "godot"):
+            sc, f, _a = la.run(convert(before.doc(), frame))
+            self.assertEqual(rules(f), [("mirror_mismatch", "Wing_R"),
+                                        ("off_support", "Item_L_10"),
+                                        ("support_rotation", "Item_L_10")], frame)
+            self.assertEqual(len(get(f, "mirror_mismatch", "Wing_R")["carried"]), 18)
+            same_positions(self, la.fixed_document(sc), convert(wings_doc().doc(), frame))
+
+
 class Supports(unittest.TestCase):
     def test_resting_is_quiet(self):
         self.assertEqual(la.run(table_doc().doc())[1], [])
@@ -440,6 +480,16 @@ class StressScene(unittest.TestCase):
         sc2, _f2, _a2 = la.run(fixed)
         again = la.fixed_document(sc2)
         same_positions(self, again, fixed, places=5)
+
+    def test_intentional_tags_do_work(self):
+        # without its tags, each intentional object would be moved
+        for oid in ss.INTENTIONAL:
+            doc = ss.document("design")
+            o = [x for x in doc["objects"] if x["id"] == oid][0]
+            o["tags"].pop("asymmetric")
+            o["tags"].pop("free", None)
+            f = la.run(doc)[1]
+            self.assertIn(oid, set(x["object"] for x in f), oid)
 
     def test_ignoring_floor_levels_would_flag_the_mezzanine(self):
         doc = ss.document("design")

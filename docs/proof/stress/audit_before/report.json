@@ -232,12 +232,12 @@
     },
     {
       "rule": "row_misaligned",
-      "object": "Column_L4",
-      "name": "Column_L4",
+      "object": "Column_L2",
+      "name": "Column_L2",
       "severity": "error",
-      "message": "Column_L4 sits 18.0 cm out of line with row 'columns_L'",
+      "message": "Column_L2 sits 25.0 cm out of line with row 'columns_L'",
       "delta": {
-        "lateral_cm": -18.000062,
+        "lateral_cm": -24.99987,
         "forward_cm": 0.0,
         "up_cm": 0.0,
         "yaw_deg": 0.0
@@ -521,8 +521,8 @@
       "severity": "error",
       "message": "Statue_R1 does not mirror Statue_L1 across the axis",
       "delta": {
-        "lateral_cm": -0.000175,
-        "forward_cm": -29.999908,
+        "lateral_cm": -0.00015,
+        "forward_cm": -59.999854,
         "up_cm": 0.0,
         "yaw_deg": 1.5e-05
       }
@@ -614,17 +614,17 @@
       "object": "Reception_Desk",
       "name": "Reception_Desk",
       "severity": "advice",
-      "message": "excluded from symmetry rules: reception desk stands by the door on the right, on purpose",
+      "message": "excluded from symmetry rules: reception desk by the door on the right, angled to greet visitors",
       "delta": null
     }
   ],
   "suggested": [
     {
-      "object": "Column_L4",
-      "name": "Column_L4",
+      "object": "Column_L2",
+      "name": "Column_L2",
       "position": [
-        -3.330127,
-        3.160254,
+        -0.830126,
+        -1.169872,
         0.0
       ],
       "rotation": [
@@ -633,8 +633,8 @@
         30.000008
       ],
       "from_position": [
-        -3.174242,
-        3.250254,
+        -0.613621,
+        -1.044873,
         0.0
       ],
       "from_rotation": [
@@ -643,7 +643,7 @@
         30.000008
       ],
       "total_delta": {
-        "lateral_cm": -18.000062,
+        "lateral_cm": -24.99987,
         "forward_cm": 0.0,
         "up_cm": 0.0,
         "yaw_deg": 0.0
@@ -723,8 +723,8 @@
         120.000018
       ],
       "from_position": [
-        5.98157,
-        2.531922,
+        5.83157,
+        2.791729,
         0.0
       ],
       "from_rotation": [
@@ -733,8 +733,8 @@
         120.000003
       ],
       "total_delta": {
-        "lateral_cm": -0.000175,
-        "forward_cm": -29.999908,
+        "lateral_cm": -0.00015,
+        "forward_cm": -59.999854,
         "up_cm": 0.0,
         "yaw_deg": 1.5e-05
       }

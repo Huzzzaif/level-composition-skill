@@ -7,4 +7,4 @@ No findings. Every tagged object is on its axis, pair, row, grid and rotation st
 ## Advice (not auto-fixed)
 
 - `intentional_asymmetry`: excluded from symmetry rules: broken statue, toppled on purpose for the story
-- `intentional_asymmetry`: excluded from symmetry rules: reception desk stands by the door on the right, on purpose
+- `intentional_asymmetry`: excluded from symmetry rules: reception desk by the door on the right, angled to greet visitors

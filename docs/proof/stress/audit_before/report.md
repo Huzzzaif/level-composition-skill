@@ -50,7 +50,7 @@ Frame `blender`, grid 0.25 m, rotation step 15 deg, tolerance 1 cm / 0.5 deg / 2
 |---|---|---|
 | `Mezz_Stairs_R` | Mezz_Stairs_R does not mirror Mezz_Stairs_L across the axis | -0.8 deg yaw |
 | `Pit_Bench_R_front` | Pit_Bench_R_front does not mirror Pit_Bench_L_front across the axis | -10.0 cm lateral |
-| `Statue_R1` | Statue_R1 does not mirror Statue_L1 across the axis | -30.0 cm forward |
+| `Statue_R1` | Statue_R1 does not mirror Statue_L1 across the axis | -60.0 cm forward |
 | `Arch_R` | Arch_R does not mirror Arch_L across the axis | -12.0 cm lateral |
 | `Wing_R` | Wing_R does not mirror Wing_L across the axis (31 attached objects move with it) | -58.5 cm lateral, +30.1 cm forward, -3.0 deg yaw |
 
@@ -90,7 +90,7 @@ Frame `blender`, grid 0.25 m, rotation step 15 deg, tolerance 1 cm / 0.5 deg / 2
 
 | Object | Problem | Fix |
 |---|---|---|
-| `Column_L4` | Column_L4 sits 18.0 cm out of line with row 'columns_L' | -18.0 cm lateral |
+| `Column_L2` | Column_L2 sits 25.0 cm out of line with row 'columns_L' | -25.0 cm lateral |
 | `Case_L_c1_r2` | Case_L_c1_r2 sits 30.0 cm out of line with row 'c1' in Wing_L (1 attached object moves with it) | +30.0 cm lateral |
 
 ## Uneven spacing in rows (2)
@@ -122,10 +122,10 @@ Frame `blender`, grid 0.25 m, rotation step 15 deg, tolerance 1 cm / 0.5 deg / 2
 
 | Object | Position now | Position fixed | Rotation now | Rotation fixed |
 |---|---|---|---|---|
-| `Column_L4` | (-3.174, 3.250, 0.000) | (-3.330, 3.160, 0.000) | (0.000, 0.000, 30.000) | (0.000, 0.000, 30.000) |
+| `Column_L2` | (-0.614, -1.045, 0.000) | (-0.830, -1.170, 0.000) | (0.000, 0.000, 30.000) | (0.000, 0.000, 30.000) |
 | `Lamp_L_low_3` | (-3.771, 0.423, 2.250) | (-3.596, 0.120, 2.250) | (0.000, 0.000, -60.000) | (0.000, 0.000, -60.000) |
 | `Lamp_R_high_2` | (9.596, 4.272, 2.250) | (9.596, 4.272, 4.500) | (0.000, 0.000, 120.000) | (0.000, 0.000, 120.000) |
-| `Statue_R1` | (5.982, 2.532, 0.000) | (6.132, 2.272, 0.000) | (0.000, 0.000, 120.000) | (0.000, 0.000, 120.000) |
+| `Statue_R1` | (5.832, 2.792, 0.000) | (6.132, 2.272, 0.000) | (0.000, 0.000, 120.000) | (0.000, 0.000, 120.000) |
 | `Statue_R2` | (2.632, 8.334, 0.000) | (2.632, 8.334, 0.000) | (0.000, 0.000, 120.800) | (0.000, 0.000, 120.000) |
 | `Orrery` | (-6.987, 19.524, -1.200) | (-7.000, 19.517, -1.200) | (0.000, 0.000, 30.000) | (0.000, 0.000, 30.000) |
 | `Pedestal_O0` | (-9.331, 23.366, -1.200) | (-9.250, 23.414, -1.200) | (0.000, 0.000, -148.800) | (0.000, 0.000, -150.000) |
@@ -195,4 +195,4 @@ Frame `blender`, grid 0.25 m, rotation step 15 deg, tolerance 1 cm / 0.5 deg / 2
 ## Advice (not auto-fixed)
 
 - `intentional_asymmetry`: excluded from symmetry rules: broken statue, toppled on purpose for the story
-- `intentional_asymmetry`: excluded from symmetry rules: reception desk stands by the door on the right, on purpose
+- `intentional_asymmetry`: excluded from symmetry rules: reception desk by the door on the right, angled to greet visitors

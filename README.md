@@ -13,8 +13,9 @@ resting on cases and pedestals. Planted: 32 errors, including a whole wing
 turned and floating at once, an inner ring turned 8° against the outer one, a
 pedestal across the 0°/360° seam, and errors of 1.5 cm and 0.8° just over
 tolerance. Also planted, and correctly left alone: six errors just under
-tolerance (0.6 to 0.8 cm, 0.3 to 0.4°), a reception desk set to one side and
-a toppled statue, both tagged as intentional. Audit: 39 findings before, 0
+tolerance (0.6 to 0.8 cm, 0.3 to 0.4°), and a reception desk set to one side
+off the grid and the rotation step and a toppled statue, both tagged as
+intentional. Audit: 39 findings before, 0
 after, no false positives or misses; after the fix every other object is
 within 0.002 cm of the design. The eye view barely changes, and the 1 to
 2 cm errors cannot be seen at this size; the mezzanine view shows the rings
@@ -177,8 +178,9 @@ as a whole comes back as one move.
 It also gives advice it does not fix: a row whose gap is not a multiple of
 the grid, the hero more than 15° off the view from the arrival point, an arrival point off the axis, interactive surfaces
 outside 0.8 to 1.4 m, pairs without exactly two members, rings with a
-different member count than declared, and a list of objects tagged as
-intentionally asymmetric.
+different member count than declared, floors used but not declared, supports
+without a `top`, rings whose `ring_align` cannot line up, and a list of
+objects tagged as intentionally asymmetric.
 
 The skill itself (SKILL.md and `references/`) covers what the audit cannot
 check: choosing the axis, balancing a room that should not be mirrored, VR
@@ -192,10 +194,11 @@ in headless Blender 4.5. For each example the script builds the intended
 layout from primitives, builds a BEFORE copy with the planted errors listed
 below, exports it, audits it, applies `--fix` to the BEFORE `.blend` through
 the Blender adapter, exports again, audits again, compares every object with
-the intended layout, and renders both files with Cycles from the same two
-cameras. The errors imitate what an agent typing coordinates gets wrong. Their
-exact values live in `tools/proof/lab_scene.py`, `tools/proof/ring_scene.py`
-and `tools/proof/build_demo.py`, and the tests check that each one is found
+the intended layout, and renders both files with Cycles from the same cameras
+(two per example, three for the stress test). The errors imitate what an
+agent typing coordinates gets wrong. Their exact values live in
+`tools/proof/stress_scene.py`, `tools/proof/lab_scene.py`,
+`tools/proof/ring_scene.py` and `tools/proof/build_demo.py`, and the tests check that each one is found
 with that value and that nothing else is flagged.
 
 ### Stress test
@@ -235,9 +238,9 @@ in reverse order, the old adapter left 79 findings in the result.
 | Pedestal_O5 | sunk 3 cm into the pit floor |
 | Artifact_O6 | floating 5 cm above its pedestal |
 | Inner ring (6 pedestals) | all turned 8° off the outer ring's slots |
-| Statue_R1 | 30 cm ahead of its partner |
+| Statue_R1 | 60 cm ahead of its partner (visible from the door) |
 | Statue_R2 | turned 0.8° |
-| Column_L4 | 18 cm into the hall |
+| Column_L2 | 25 cm into the hall |
 | Lamp_L_low_3 | 35 cm forward (gaps 3.35 and 2.65 m instead of 3 m) |
 | Lamp_R_high_2 | at the low lamp height, 2.25 m too low |
 | Pit_Bench_R_front | 10 cm out of mirror |
@@ -258,7 +261,7 @@ Not flagged, as intended: the entrance gate 0.8 cm off the axis, a column
 mezzanine bench sunk 0.6 cm and an item floating 0.6 cm (tolerance is 1 cm
 and 0.5°); the telescopes and benches on the mezzanine, 4 m above the
 entrance floor; and the reception desk and the toppled statue, tagged
-`asymmetric` (the statue also `free`), which the report lists with their
+`asymmetric` and `free`, which the report lists with their
 reasons and the fix does not touch.
 
 [audit_before/report.md](docs/proof/stress/audit_before/report.md) has 39
@@ -347,7 +350,7 @@ full-size PNGs are kept for this example only
 ([before_after.png](docs/proof/before_after.png)); the other two keep the
 1600 px JPEG.
 
-All three demos are built to be fixable: the intended layouts sit on the grid
+All four demos are built to be fixable: the intended layouts sit on the grid
 and their pairs, rows and rings agree with each other. A real level with
 conflicting tags can need more than one pass or a human decision.
 
@@ -377,18 +380,20 @@ with Blender's procedural sky and a sun.
 python3 -m unittest discover -s tests -v
 ```
 
-77 tests. In `tests/test_stress.py`: floors (floating, sunk, an upper floor
+79 tests. In `tests/test_stress.py`: floors (floating, sunk, an upper floor
 that is only "floating" if the levels are ignored, centre pivots, unknown
 floors), sub-axes (a member off its sub-axis, rotation measured from the
 sub-axis, a drifted wing fixed as one unit, and the known limit when the
 members drift without their marker), supports (floating, sunk, turned,
 carried along when the support moves, a missing `top`), ring phase (an inner
 ring turned 8°, across the seam, a declared phase, steps that cannot line
-up), a pair with an intentional member, float noise on a turned axis, and the
+up), the same wing drift and support errors in the Unity and Godot frames,
+a pair with an intentional member, float noise on a turned axis, and the
 stress scene itself (every planted error found with its delta, nothing else,
 the under-tolerance and intentional objects left alone, the fix back to the
-design, and the committed Blender export). In `tests/test_layout_audit.py`,
-42 tests: the rules one by one, including the ring rules (spacing,
+design, that removing the intentional tags would get those objects moved,
+and the committed Blender export). In `tests/test_layout_audit.py` and
+`tests/test_blender_roundtrip.py`, the original 42 tests: the rules one by one, including the ring rules (spacing,
 radius, facing, height, a member across the 0°/360° seam, facing out or not
 at all, a ring without a centre marker, the count advice, a Unity-frame ring);
 the planted errors of all three demos (each must be found with the right

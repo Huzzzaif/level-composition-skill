@@ -106,8 +106,9 @@ def objects():
     add("Statue_L2", "statue", (-3.1, 11.8, -0.15), -70, tilt=14.0, pair="statues_2",
         free=True, asymmetric="broken statue, toppled on purpose for the story")
     add("Statue_R2", "statue", (2.75, 11.5, 0), 90, pair="statues_2", floor="entry")
-    add("Reception_Desk", "desk", (3.75, 2.0, 0), 120, floor="entry",
-        asymmetric="reception desk stands by the door on the right, on purpose")
+    # off the grid and off the 15 deg step on purpose, so its tags have work to do
+    add("Reception_Desk", "desk", (3.6, 2.1, 0), 110, floor="entry", free=True,
+        asymmetric="reception desk by the door on the right, angled to greet visitors")
     # rotunda: pit, rings, hero
     c = (0.0, CENTRE_V)
     add("Orrery", "orrery", (0, CENTRE_V, FLOORS["sunken"]), role="hero", floor="sunken")
@@ -193,8 +194,8 @@ PERTURBATIONS = [
     ("Exit_Gate", "yaw", +4.0, "... and turned 4 deg"),
     ("Exit_Gate", "h", +0.06, "... and floating 6 cm"),
     ("Orrery", "u", +0.015, "orrery 1.5 cm right of the axis (just over the 1 cm tolerance)"),
-    ("Column_L4", "u", +0.18, "column L4 18 cm into the hall"),
-    ("Statue_R1", "v", +0.30, "statue R1 30 cm ahead of its partner"),
+    ("Column_L2", "u", +0.25, "column L2 25 cm into the hall"),
+    ("Statue_R1", "v", +0.60, "statue R1 60 cm ahead of its partner"),
     ("Statue_R2", "yaw", +0.8, "statue R2 turned 0.8 deg (tolerance 0.5)"),
     ("Lamp_L_low_3", "v", +0.35, "middle lamp of the left low row 35 cm forward"),
     ("Lamp_R_high_2", "h", -2.25, "a lamp of the right high row at the low height"),
@@ -246,8 +247,8 @@ EXPECTED = [
     ("not_square_to_axis", "Exit_Gate", (0, 0, 0, -4.0)),
     ("off_floor", "Exit_Gate", (0, 0, -6.0, 0)),
     ("off_axis", "Orrery", (-1.5, 0, 0, 0)),
-    ("row_misaligned", "Column_L4", (-18.0, 0, 0, 0)),
-    ("mirror_mismatch", "Statue_R1", (0, -30.0, 0, 0)),
+    ("row_misaligned", "Column_L2", (-25.0, 0, 0, 0)),
+    ("mirror_mismatch", "Statue_R1", (0, -60.0, 0, 0)),
     ("rotation_not_snapped", "Statue_R2", (0, 0, 0, -0.8)),
     ("uneven_spacing", "Lamp_L_low_3", (0, -35.0, 0, 0)),
     ("height_mismatch", "Lamp_R_high_2", (0, 0, 225.0, 0)),
