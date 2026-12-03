@@ -1,0 +1,35 @@
+{
+  "format": "level-composition/1/report",
+  "source": "after.json",
+  "frame": "blender",
+  "settings": {
+    "grid_m": 0.25,
+    "rotation_step_deg": 15.0,
+    "tolerance_position_m": 0.01,
+    "tolerance_rotation_deg": 0.5,
+    "tolerance_spacing": 0.02
+  },
+  "objects": 157,
+  "finding_count": 0,
+  "counts": {},
+  "findings": [],
+  "advice": [
+    {
+      "rule": "intentional_asymmetry",
+      "object": "Statue_L2",
+      "name": "Statue_L2",
+      "severity": "advice",
+      "message": "excluded from symmetry rules: broken statue, toppled on purpose for the story",
+      "delta": null
+    },
+    {
+      "rule": "intentional_asymmetry",
+      "object": "Reception_Desk",
+      "name": "Reception_Desk",
+      "severity": "advice",
+      "message": "excluded from symmetry rules: reception desk stands by the door on the right, on purpose",
+      "delta": null
+    }
+  ],
+  "suggested": []
+}

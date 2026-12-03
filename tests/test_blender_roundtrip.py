@@ -26,6 +26,7 @@ SCENES = {
     "hall": [os.path.join(PROOF, "build_demo.py"), "--"],
     "lab": [os.path.join(PROOF, "build_scene.py"), "--", "--scene", "lab"],
     "ring": [os.path.join(PROOF, "build_scene.py"), "--", "--scene", "ring"],
+    "stress": [os.path.join(PROOF, "stress_build.py"), "--"],
 }
 
 
@@ -60,7 +61,17 @@ class BlenderRoundTrip(unittest.TestCase):
     def test_round_trip_ring(self):
         self.round_trip("ring")
 
-    def round_trip(self, scene):
+    def test_round_trip_stress(self):
+        # The fixed file is applied in reverse order, children before their
+        # parents, to check that the adapter sets parents first. The result
+        # is compared with the design plus the planted errors that are under
+        # tolerance (the audit must leave those alone).
+        sys.path.insert(0, PROOF)
+        import stress_scene
+        want = stress_scene.document("tolerated")
+        self.round_trip("stress", reverse=True, want=want)
+
+    def round_trip(self, scene, reverse=False, want=None):
         build = SCENES[scene]
         with tempfile.TemporaryDirectory() as tmp:
             j = lambda name: os.path.join(tmp, name)  # noqa: E731
@@ -70,20 +81,28 @@ class BlenderRoundTrip(unittest.TestCase):
             r = subprocess.run([sys.executable, AUDIT, j("before.json"), "--fix",
                                 j("fixed.json"), "--quiet", "--strict"])
             self.assertEqual(r.returncode, 2)  # findings expected
+            if reverse:
+                with open(j("fixed.json")) as fh:
+                    doc = json.load(fh)
+                doc["objects"].reverse()
+                with open(j("fixed.json"), "w") as fh:
+                    json.dump(doc, fh)
             self.blender(j("before.blend"), "--python", ADAPTER, "--", "apply",
                          j("fixed.json"), "--save-as", j("after.blend"))
             self.blender(j("after.blend"), "--python", ADAPTER, "--", "export", j("after.json"))
             r = subprocess.run([sys.executable, AUDIT, j("after.json"), "--quiet", "--strict"])
             self.assertEqual(r.returncode, 0)
-            with open(j("design.json")) as fh:
-                design = dict((o["id"], o) for o in json.load(fh)["objects"])
+            if want is None:
+                with open(j("design.json")) as fh:
+                    want = json.load(fh)
+            design = dict((o["id"], o) for o in want["objects"])
             with open(j("after.json")) as fh:
                 after = dict((o["id"], o) for o in json.load(fh)["objects"])
             self.assertEqual(set(design), set(after))
             for oid, d in design.items():
                 for k in range(3):
                     self.assertAlmostEqual(after[oid]["position"][k], d["position"][k],
-                                           places=4, msg=oid)
+                                           places=4, msg=oid)  # 0.1 mm
                     diff = (after[oid]["rotation"][k] - d["rotation"][k] + 180) % 360 - 180
                     self.assertAlmostEqual(diff, 0.0, places=3, msg=oid)
 

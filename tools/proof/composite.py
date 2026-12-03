@@ -1,11 +1,15 @@
-"""Stack the four proof renders into one before/after image (headless Blender).
+"""Stack proof renders into one before/after image (headless Blender).
 
     blender -b --factory-startup --python composite.py -- \
         before_eye.png after_eye.png before_top.png after_top.png out.png
 
-Layout: BEFORE on the left, AFTER on the right; eye view on top, plan below.
-Uses Blender's bundled numpy so no image library is needed.
+Images come in BEFORE/AFTER pairs, one pair per row, top row first; any
+number of rows. BEFORE is on the left. Also writes <out>_web.jpg, 1600 px
+wide (LC_JPEG_QUALITY sets its quality, default 88). Uses Blender's bundled
+numpy so no image library is needed.
 """
+
+import os
 
 import sys
 
@@ -24,20 +28,24 @@ def load(path):
 
 
 def main(argv):
-    be, ae, bt, at, out = argv
-    eb, ea, tb, ta = load(be), load(ae), load(bt), load(at)
+    *images, out = argv
+    if len(images) < 2 or len(images) % 2:
+        raise SystemExit("composite.py needs BEFORE/AFTER pairs and an output path")
     bg = np.array([0.07, 0.07, 0.08, 1.0], dtype=np.float32)
 
     def hcat(a, b):
         gap = np.tile(bg, (a.shape[0], GAP, 1))
         return np.concatenate([a, gap, b], axis=1)
 
-    top_row = hcat(eb, ea)
-    bottom_row = hcat(tb, ta)
-    width = max(top_row.shape[1], bottom_row.shape[1])
+    rows = [hcat(load(images[i]), load(images[i + 1])) for i in range(0, len(images), 2)]
+    width = max(r.shape[1] for r in rows)
+    rows = [np.concatenate([r, np.tile(bg, (r.shape[0], width - r.shape[1], 1))], axis=1)
+            for r in rows]
     gap = np.tile(bg, (GAP, width, 1))
-    # bottom-up storage: the bottom row goes first
-    full = np.concatenate([bottom_row, gap, top_row], axis=0)
+    parts = []
+    for r in reversed(rows):  # bottom-up storage: the bottom row goes first
+        parts += [r, gap]
+    full = np.concatenate(parts[:-1], axis=0)
     h, w = full.shape[:2]
     img = bpy.data.images.new("composite", w, h, alpha=False, float_buffer=False)
     img.pixels.foreach_set(full.ravel())
@@ -50,7 +58,7 @@ def main(argv):
     img.scale(1600, int(round(h * 1600.0 / w)))
     img.filepath_raw = web
     img.file_format = "JPEG"
-    bpy.context.scene.render.image_settings.quality = 88
+    bpy.context.scene.render.image_settings.quality = int(os.environ.get("LC_JPEG_QUALITY", "88"))
     img.save()
     print("web copy -> %s" % web)
 

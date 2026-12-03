@@ -15,7 +15,8 @@ write it yourself. Units are metres and degrees, world space.
     "rotation_step": 15,
     "tolerance": {"position": 0.01, "rotation": 0.5, "spacing": 0.02},
     "hero_view_max_deg": 15,
-    "interact_height": [0.8, 1.4]
+    "interact_height": [0.8, 1.4],
+    "floors": {"ground": 0.0}
   },
   "arrival": {"position": [0, 1, 1.6], "forward": [0, 1, 0]},
   "objects": [
@@ -57,10 +58,23 @@ applying a fix (Blender object name, Unity hierarchy path, Godot node path).
 used for the SVG and the reach-height check and is optional.
 
 A ring centre is an object with `"tags": {"role": "ring", "ring": "<id>"}`
-and optionally `"ring_radius": 4.0`, `"ring_count": 8` and
-`"ring_facing": "in"`; its members carry `"ring": "<id>"`. In Blender and
+and optionally `"ring_radius": 4.0`, `"ring_count": 8`,
+`"ring_facing": "in"`, `"ring_phase": 0` and `"ring_align": "<other ring>"`; its members carry `"ring": "<id>"`. In Blender and
 Godot the centre is usually an Empty or a plain node, so its bounds are a
 single point.
+
+A floor is an object with `"tags": {"role": "floor", "floor": "<id>"}` at
+the floor height, or an entry in `layout.floors` (`{"<id>": <height>}`,
+metres above the origin). Objects that stand on it carry `"floor": "<id>"`.
+
+A sub-axis is an object with `"tags": {"role": "subaxis"}`; its position is
+the sub-axis origin and its yaw the sub-axis direction. Members carry
+`"subaxis": "<its id>"`. A support carries `"top": <m>` (top surface above its
+pivot); objects resting on it carry `"on": "<its id>"` and optionally
+`"align": true`. The ids in `subaxis` and `on` are object ids from the same
+file; a missing id, a `subaxis` that does not name a `role: subaxis` object,
+or a loop (A on B on A) is an error. An object can have `subaxis` or `on`,
+not both, but hosts nest: an item `on` a case whose `subaxis` is a wing.
 
 `tags` are described in SKILL.md. Untagged objects are still checked for
 grid and rotation step unless `free: true`. Adapters only export objects that
@@ -71,7 +85,10 @@ carry at least one tag, so walls and floors stay out of the audit.
 `--fix out.json` writes the same document with corrected `position` and
 `rotation` (and bounds shifted by the same move) plus `"fixed_by":
 "layout_audit.py"`. Adapters apply position and rotation only; scale is
-never changed.
+never changed. Objects carried by a moved host (sub-axis members, objects
+resting on a support) get their new world transform too. Adapters apply
+parents before children, since moving a parent in the engine moves its
+children as well.
 
 ## Report
 
@@ -79,6 +96,13 @@ Ring rules report `ring_off_radius`, `ring_uneven_spacing` and
 `ring_not_facing_centre`, and the SVG draws each ring as a dashed blue
 circle at its fixed centre and radius.
 
+Floor and support rules report `off_floor`, `off_support` and
+`support_rotation`; ring alignment reports `ring_phase`. Deltas are in the
+frame of the object's host: a wing member's "lateral" is across the wing's
+sub-axis. A finding on a host has `carried`, the ids of everything that moves
+with it.
+
 `report.json` has `findings` (rule, object, message, delta in cm and
 degrees), `advice` (not auto-fixed), and `suggested` (one entry per moved
-object with the old and new transform and the total delta).
+object with the old and new transform and the total change, measured in the
+main axis frame).

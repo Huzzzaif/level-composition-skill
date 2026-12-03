@@ -133,7 +133,11 @@ namespace LevelComposition
                         byPath[PathOf(t.transform)] = t.transform;
             int applied = 0;
             var missing = new List<string>();
-            foreach (var o in doc.objects)
+            // parents first: moving a parent moves its children, so a child set
+            // before its parent would be moved twice
+            var ordered = new List<FixedObject>(doc.objects);
+            ordered.Sort((x, y) => x.id.Split('/').Length.CompareTo(y.id.Split('/').Length));
+            foreach (var o in ordered)
             {
                 Transform tr;
                 if (!byPath.TryGetValue(o.id, out tr)) { missing.Add(o.id); continue; }
@@ -171,7 +175,14 @@ namespace LevelComposition
                 if (t.ringRadius > 0f) parts.Add("\"ring_radius\": " + Num(t.ringRadius));
                 if (t.ringCount > 0) parts.Add("\"ring_count\": " + t.ringCount.ToString(CultureInfo.InvariantCulture));
                 if (t.ringFacing != "" && t.ringFacing != "in") parts.Add("\"ring_facing\": " + Str(t.ringFacing));
+                if (t.useRingPhase) parts.Add("\"ring_phase\": " + Num(t.ringPhase));
+                if (t.ringAlign != "") parts.Add("\"ring_align\": " + Str(t.ringAlign));
             }
+            if (t.floor != "") parts.Add("\"floor\": " + Str(t.floor));
+            if (t.subaxis != "") parts.Add("\"subaxis\": " + Str(t.subaxis));
+            if (t.restsOn != "") parts.Add("\"on\": " + Str(t.restsOn));
+            if (t.align) parts.Add("\"align\": true");
+            if (t.top != 0f) parts.Add("\"top\": " + Num(t.top));
             if (t.asymmetric != "") parts.Add("\"asymmetric\": " + Str(t.asymmetric));
             if (t.free) parts.Add("\"free\": true");
             if (!t.gridSnap) parts.Add("\"grid\": false");

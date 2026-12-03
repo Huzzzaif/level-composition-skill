@@ -3,6 +3,24 @@
 An agent skill for placing objects in 3D and VR levels on purpose, plus a
 small audit tool that measures the result.
 
+![Before and after: a 157-object observatory hub turned 30 degrees off the world axes, with 32 planted errors, then after the audit's fix](docs/proof/stress/before_after_web.jpg)
+
+*Stress test: an observatory and museum hub of 157 tagged objects, turned 30°
+off the world axes, on three floor levels (a pit 1.2 m down, the entrance
+floor, a mezzanine 4 m up), with two wings on their own sub-axes and items
+resting on cases and pedestals. Planted: 32 errors, including a whole wing
+(31 objects) turned 3° and shifted 40 cm, an exit gate that is off the axis,
+turned and floating at once, an inner ring turned 8° against the outer one, a
+pedestal across the 0°/360° seam, and errors of 1.5 cm and 0.8° just over
+tolerance. Also planted, and correctly left alone: six errors just under
+tolerance (0.6 to 0.8 cm, 0.3 to 0.4°), a reception desk set to one side and
+a toppled statue, both tagged as intentional. Audit: 39 findings before, 0
+after, no false positives or misses; after the fix every other object is
+within 0.002 cm of the design. The eye view barely changes, and the 1 to
+2 cm errors cannot be seen at this size; the mezzanine view shows the rings
+in the pit, and the top view marks every finding. Breakdown in
+[findings.md](docs/proof/stress/findings.md).*
+
 ![Before and after: a science lab with planted placement errors, then after the audit's fix](docs/proof/lab/before_after_web.jpg)
 
 *Science lab. Planted: demo table 30 cm off the axis and turned 8°, the
@@ -27,9 +45,11 @@ after. Most of these are too small to see in the eye view.*
 
 In each image the left half is the file as built, with the errors, and the
 right half is the same file after `layout_audit.py --fix` was applied through
-the Blender adapter. Top row: the player's view from the entrance. Bottom
-row: a top view with the focal axis and a 1 m grid; rings mark the objects
-the audit flagged (red) and moved (green). Details in [Proof](#proof).
+the Blender adapter. Top row: the player's view from the entrance (the
+stress test adds a view from its mezzanine). Bottom row: a top view with the
+focal axis and a grid; rings mark the objects the audit flagged (red) and
+moved (green), and in the stress test blue rings mark the intentional ones.
+Details in [Proof](#proof).
 
 ## The problem
 
@@ -145,6 +165,14 @@ and read the fixed file back.
 | `row_rotation_mismatch` | A member of a row is turned differently from the rest | 0.5° |
 | `off_grid` | A floor position is not on the grid (a row moves as one unit, so only its first member is checked) | 0.25 m grid, 1 cm |
 | `rotation_not_snapped` | A rotation is not on the step | 15° step, 0.5° |
+| `off_floor` | An object tagged with a floor is floating above it or sunk into it (bounds bottom vs floor height) | 1 cm |
+| `off_support` | An object resting on another (`on`) is floating above its top or sunk into it | 1 cm |
+| `support_rotation` | An object resting on another is turned relative to it (`align`) or off the step | 0.5° |
+| `ring_phase` | A whole ring is turned away from its declared phase or from the ring it should line up with | 1 cm of arc |
+
+Wings and side rooms can have their own sub-axis (`role: subaxis`); their
+members are checked in that frame and move with it, so a wing that drifted
+as a whole comes back as one move.
 
 It also gives advice it does not fix: a row whose gap is not a multiple of
 the grid, the hero more than 15° off the view from the arrival point, an arrival point off the axis, interactive surfaces
@@ -169,6 +197,80 @@ cameras. The errors imitate what an agent typing coordinates gets wrong. Their
 exact values live in `tools/proof/lab_scene.py`, `tools/proof/ring_scene.py`
 and `tools/proof/build_demo.py`, and the tests check that each one is found
 with that value and that nothing else is flagged.
+
+### Stress test
+
+[docs/proof/stress](docs/proof/stress): the three examples below are single
+rooms on one axis. This one is built to break that. The whole building is
+turned 30° in the world and its origin is not at the world origin. An
+entrance hall (gate, two colonnades of five columns, two pairs of statues,
+twenty wall lamps on two heights, a reception desk) leads to a rotunda with a
+sunken pit: an orrery in the middle, an inner ring of 6 pedestals, an outer
+ring of 12 each carrying an artifact, benches and a stair down. A mezzanine
+4 m up carries six telescopes facing out and four benches, reached by two
+stairs. Two mirrored wings leave the rotunda at ±60°, each on its own
+sub-axis, each with a 3 × 4 grid of display cases with one item on each, a
+meteorite at the far end and six wall lamps. The Blender hierarchy follows
+the tags: wing members are children of the wing's sub-axis empty, items are
+children of their case or pedestal.
+
+The audit needed four additions for this scene, each with unit tests:
+floors (`floor`), sub-axes (`subaxis`), objects resting on others (`on`) and
+ring alignment (`ring_align`, `ring_phase`). Two smaller changes: a pair
+with an intentionally asymmetric member is skipped instead of reported as
+incomplete, and changes under 0.1 mm or 0.001° count as float noise, since a
+turned axis spreads Blender's float32 rounding over both floor coordinates.
+The Blender adapter now applies parents before children: with the fixed file
+in reverse order, the old adapter left 79 findings in the result.
+
+| Object | Change in BEFORE |
+|---|---|
+| Wing_R (sub-axis) | turned 3° about the middle of its case grid and shifted 40 cm; its 12 cases, 12 items, 6 lamps and meteorite move with it |
+| Exit_Gate | 22 cm left of the axis, turned 4°, floating 6 cm |
+| Orrery (hero) | 1.5 cm right of the axis |
+| Pedestal_O0 | at 358.8° instead of 0° on the outer ring |
+| Pedestal_O3 | at 95° instead of 90° |
+| Pedestal_O7 | 25 cm outside the ring |
+| Pedestal_O9 | turned 10° away from the centre |
+| Pedestal_O5 | sunk 3 cm into the pit floor |
+| Artifact_O6 | floating 5 cm above its pedestal |
+| Inner ring (6 pedestals) | all turned 8° off the outer ring's slots |
+| Statue_R1 | 30 cm ahead of its partner |
+| Statue_R2 | turned 0.8° |
+| Column_L4 | 18 cm into the hall |
+| Lamp_L_low_3 | 35 cm forward (gaps 3.35 and 2.65 m instead of 3 m) |
+| Lamp_R_high_2 | at the low lamp height, 2.25 m too low |
+| Pit_Bench_R_front | 10 cm out of mirror |
+| Telescope_2 | floating 12 cm above the mezzanine |
+| Mezz_Stairs_R | turned 0.8° |
+| Mezz_Bench_L_front | floating 1.5 cm |
+| Arch_R (wing entrance) | 12 cm out of mirror |
+| Case_R_c2_r3 | 20 cm off the right wing's sub-axis (on top of the wing's drift) |
+| Item_R_c2_r1, Item_R_c1_r4 | sunk 3 cm; floating 1.5 cm |
+| Case_L_c1_r2 | 30 cm out of its column |
+| Case_L_c3_r2 | turned 6° |
+| Item_L_c3_r3, Item_L_c2_r4 | floating 8 cm; turned 25° on its case |
+| WLamp_L_L2 | 30 cm out of step |
+| Meteorite_L | 10 cm off its sub-axis, turned 5° |
+
+Not flagged, as intended: the entrance gate 0.8 cm off the axis, a column
+0.7 cm out of line, the pit stair turned 0.4°, a telescope turned 0.3°, a
+mezzanine bench sunk 0.6 cm and an item floating 0.6 cm (tolerance is 1 cm
+and 0.5°); the telescopes and benches on the mezzanine, 4 m above the
+entrance floor; and the reception desk and the toppled statue, tagged
+`asymmetric` (the statue also `free`), which the report lists with their
+reasons and the fix does not touch.
+
+[audit_before/report.md](docs/proof/stress/audit_before/report.md) has 39
+findings: the wing drift is one finding on the wing's sub-axis marker that
+carries 31 objects, the inner ring gives one `ring_phase` finding per
+pedestal, and a case or pedestal that moves carries its item without a
+finding for the item.
+[audit_after/report.md](docs/proof/stress/audit_after/report.md) has none.
+[findings.md](docs/proof/stress/findings.md) has the counts by rule, the
+planted list next to what was reported, and the distance from the design
+after the fix: the six under-tolerance errors stay as planted, and every
+other object is within 0.002 cm and 0.0001° (Blender's float32 rounding).
 
 ### Science lab
 
@@ -255,6 +357,7 @@ silicon laptop):
 ```sh
 BLENDER=/path/to/blender LC_TEXTURES=/path/to/polyhaven-textures sh tools/proof/run_proof.sh
 # or only some: sh tools/proof/run_proof.sh lab ring
+sh tools/proof/run_proof.sh stress
 ```
 
 `LC_TEXTURES` is optional. The hall and the ring chamber used the CC0 Poly
@@ -262,7 +365,11 @@ Haven textures [Stone Tiles 02](https://polyhaven.com/a/stone_tiles_02),
 [Rock Face 03](https://polyhaven.com/a/rock_face_03) and
 [Metal Plate](https://polyhaven.com/a/metal_plate); they are not included in
 this repository. Without them the script uses plain colours. The lab uses no
-image textures.
+image textures. The stress test also uses
+[Rock Face 03](https://polyhaven.com/a/rock_face_03),
+[Stone Tiles 02](https://polyhaven.com/a/stone_tiles_02) and
+[Rocks Ground 02](https://polyhaven.com/a/rocks_ground_02) (CC0, Poly Haven),
+with Blender's procedural sky and a sun.
 
 ## Tests
 
@@ -270,6 +377,17 @@ image textures.
 python3 -m unittest discover -s tests -v
 ```
 
+77 tests. In `tests/test_stress.py`: floors (floating, sunk, an upper floor
+that is only "floating" if the levels are ignored, centre pivots, unknown
+floors), sub-axes (a member off its sub-axis, rotation measured from the
+sub-axis, a drifted wing fixed as one unit, and the known limit when the
+members drift without their marker), supports (floating, sunk, turned,
+carried along when the support moves, a missing `top`), ring phase (an inner
+ring turned 8°, across the seam, a declared phase, steps that cannot line
+up), a pair with an intentional member, float noise on a turned axis, and the
+stress scene itself (every planted error found with its delta, nothing else,
+the under-tolerance and intentional objects left alone, the fix back to the
+design, and the committed Blender export). In `tests/test_layout_audit.py`,
 42 tests: the rules one by one, including the ring rules (spacing,
 radius, facing, height, a member across the 0°/360° seam, facing out or not
 at all, a ring without a centre marker, the count advice, a Unity-frame ring);
@@ -277,7 +395,9 @@ the planted errors of all three demos (each must be found with the right
 delta, and nothing else flagged), also on the Blender exports committed in
 `docs/proof`; `audit(fix(x))` is clean and `fix(fix(x)) == fix(x)`; the Unity
 and Godot axis conventions; a rotated axis; the command line; and a Blender
-round trip per demo that is skipped when Blender is not installed. They pass
+round trip per demo that is skipped when Blender is not installed (the
+stress round trip applies the fixed file in reverse order to check that
+parents are set before children). They pass
 on Python 3.11 (Blender's bundled Python) and 3.15.
 
 ## What is verified and what is not
@@ -288,9 +408,22 @@ on Python 3.11 (Blender's bundled Python) and 3.15.
   6000.5 reference assemblies (`UnityEngine.CoreModule`,
   `UnityEditor.CoreModule`, `UnityEngine.JSONSerializeModule`) with `mcs`,
   but it has not been run inside the Unity Editor. Treat it as untested until
-  someone does.
+  someone does. The floor, sub-axis and support fields added for the stress
+  test (`floor`, `subaxis`, `restsOn`, `align`, `top`, `ringPhase`,
+  `ringAlign`) and the parents-first apply were compile-checked against the
+  6000.4.0f1 assemblies only.
+- Group drift is found through the sub-axis marker. If a wing's members
+  moved and its marker did not (they are not its children in the engine),
+  the audit fixes them member by member, and a drift over half a grid cell
+  lands on the wrong cell. A test pins this.
+- `ring_align` rounds to the nearest slot of the other ring, so a ring turned
+  by more than half of that ring's step is put on the next slot, not the
+  intended one.
+- The support check covers height and yaw, not where on the top surface an
+  object sits.
 - The Godot adapter has not been run or parsed by Godot (or by any GDScript
-  linter). Expect small fixes. The same goes for its ring tags.
+  linter). Expect small fixes. The same goes for its ring, floor, sub-axis
+  and support tags and its parents-first apply.
 - The `npx skills` and `/plugin` commands were checked against a local copy
   (`npx skills add <path> --list` finds the skill; `claude plugin validate`
   passes for the plugin and marketplace files). The GitHub forms are
@@ -317,6 +450,7 @@ tests/                     unittest suite
 tools/proof/               demo scenes, renders and the pipeline script
 docs/proof/                temple hall images and audit reports
 docs/proof/lab/, ring/     the lab and ring chamber examples
+docs/proof/stress/         the stress test: composite, reports, findings.md
 docs/LINKEDIN_POST.md      draft announcement
 ```
 

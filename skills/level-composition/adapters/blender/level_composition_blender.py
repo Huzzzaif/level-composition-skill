@@ -16,7 +16,16 @@ Tags are custom properties on objects, all prefixed with ``lc_``:
     lc_ring       ring id: members stand on one circle, evenly spaced, facing its
                   centre. The centre is an object (usually an Empty) with
                   lc_role "ring" and the same lc_ring, optionally carrying
-                  lc_ring_radius, lc_ring_count and lc_ring_facing ("in", "out", "none")
+                  lc_ring_radius, lc_ring_count, lc_ring_facing ("in", "out", "none"),
+                  lc_ring_phase (degrees) and lc_ring_align (another ring id)
+    lc_floor      floor id: the object rests on that floor. A floor is an Empty
+                  with lc_role "floor" and the same lc_floor at the floor height
+    lc_subaxis    name of an object with lc_role "subaxis" (usually an Empty whose
+                  +Y is the sub-axis); rows, pairs, grid and rotation of this
+                  object are checked in that frame, and it moves with it
+    lc_on         name of the object this one rests on (its support); the
+                  support carries lc_top, the height of its top surface above
+                  its origin. lc_align = true keeps the object square to it
 
 One object (usually an Empty) carries ``lc_role = "layout"``: its location is
 the axis origin, its local +Y is the forward direction of the focal axis, and
@@ -43,7 +52,8 @@ from mathutils import Euler, Matrix, Vector
 FORMAT = "level-composition/1"
 TAG_KEYS = ("role", "pair", "row", "level", "free", "grid", "asymmetric",
             "interact", "anchor", "free_rotation", "mirror_yaw",
-            "ring", "ring_radius", "ring_count", "ring_facing")
+            "ring", "ring_radius", "ring_count", "ring_facing", "ring_phase",
+            "ring_align", "floor", "subaxis", "on", "top", "align")
 
 
 def _tags(ob):
@@ -133,12 +143,25 @@ def apply_scene(path):
         doc = json.load(fh)
     if doc.get("frame", "blender") != "blender":
         raise ValueError("this file was exported from %r, not Blender" % doc.get("frame"))
-    applied, missing = 0, []
+    applied, missing, found = 0, [], []
     for entry in doc.get("objects", []):
         ob = bpy.data.objects.get(entry["id"])
         if ob is None:
             missing.append(entry["id"])
-            continue
+        else:
+            found.append((ob, entry))
+
+    def depth(ob):
+        n = 0
+        while ob.parent is not None:
+            ob, n = ob.parent, n + 1
+        return n
+
+    # parents first: setting a parent moves its children, so a child set
+    # before its parent would be moved a second time
+    found.sort(key=lambda pair: depth(pair[0]))
+    for ob, entry in found:
+        bpy.context.view_layer.update()
         _loc, _rot, scale = ob.matrix_world.decompose()
         eul = Euler([math.radians(a) for a in entry["rotation"]], "XYZ")
         ob.matrix_world = Matrix.LocRotScale(Vector(entry["position"]), eul, scale)

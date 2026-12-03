@@ -13,7 +13,12 @@ extends EditorScript
 ##   lc_grid       bool, false = no grid   lc_asymmetric  reason text
 ##   lc_interact   bool                    lc_anchor bool, pair reference
 ##   lc_ring       ring id; the centre node has lc_role "ring", the same lc_ring
-##                 and optional lc_ring_radius, lc_ring_count, lc_ring_facing
+##                 and optional lc_ring_radius, lc_ring_count, lc_ring_facing,
+##                 lc_ring_phase, lc_ring_align
+##   lc_floor      floor id; a floor is a node with lc_role "floor" and the same id
+##   lc_subaxis    node path (as exported) of a node with lc_role "subaxis"
+##   lc_on         node path of the support; the support has lc_top (float);
+##                 lc_align true keeps the object square to it
 ## The node with lc_role "layout" is the axis origin; its forward (-Z) is the
 ## axis direction. Optional lc_grid (float) and lc_rotation_step on it.
 
@@ -23,7 +28,8 @@ const APPLY_PATH := "res://level_layout.fixed.json"
 
 const TAG_KEYS := ["role", "pair", "row", "level", "free", "grid", "asymmetric",
 		"interact", "anchor", "free_rotation", "mirror_yaw",
-		"ring", "ring_radius", "ring_count", "ring_facing"]
+		"ring", "ring_radius", "ring_count", "ring_facing", "ring_phase",
+		"ring_align", "floor", "subaxis", "on", "top", "align"]
 
 
 func _run() -> void:
@@ -110,14 +116,30 @@ func _apply(root: Node, path: String) -> void:
 		push_error("level-composition: %s is not a Godot layout file" % path)
 		return
 	var applied := 0
+	var found := []
 	for o in doc.get("objects", []):
 		var n = root.get_node_or_null(NodePath(o["id"]))
 		if n == null or not (n is Node3D):
 			push_warning("level-composition: not found: %s" % o["id"])
 			continue
+		found.append([n, o])
+	# parents first: moving a parent moves its children, so a child set
+	# before its parent would be moved twice
+	found.sort_custom(func(x, y): return _depth(x[0]) < _depth(y[0]))
+	for pair in found:
+		var n = pair[0]
+		var o = pair[1]
 		var p: Array = o["position"]
 		var r: Array = o["rotation"]
 		n.global_position = Vector3(p[0], p[1], p[2])
 		n.global_rotation_degrees = Vector3(r[0], r[1], r[2])
 		applied += 1
 	print("level-composition: applied %d objects from %s (save the scene to keep it)" % [applied, path])
+
+
+func _depth(n: Node) -> int:
+	var d := 0
+	while n.get_parent() != null:
+		n = n.get_parent()
+		d += 1
+	return d

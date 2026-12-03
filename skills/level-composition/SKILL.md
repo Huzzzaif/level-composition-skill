@@ -1,6 +1,6 @@
 ---
 name: level-composition
-description: Use when placing, arranging or moving objects, props, furniture, puzzles or rooms in a 3D or VR scene (Unity, Blender, Godot, Unreal, three.js or any engine), when writing code or tool calls that set object positions or rotations, and when reviewing a level layout or screenshot for alignment. Gives a placement workflow (focal axis, mirrored pairs, grid and rotation snapping, rows, heights), numeric defaults, VR comfort ranges, puzzle readability rules, and a stdlib Python audit that measures off-axis, unmirrored, unevenly spaced, off-ring, off-grid and unsnapped objects and writes a corrected transform file.
+description: Use when placing, arranging or moving objects, props, furniture, puzzles or rooms in a 3D or VR scene (Unity, Blender, Godot, Unreal, three.js or any engine), when writing code or tool calls that set object positions or rotations, and when reviewing a level layout or screenshot for alignment. Gives a placement workflow (focal axis, mirrored pairs, grid and rotation snapping, rows, heights), numeric defaults, VR comfort ranges, puzzle readability rules, and a stdlib Python audit that measures off-axis, unmirrored, unevenly spaced, off-ring, off-grid and unsnapped objects and writes a corrected transform file. Handles turned axes, sub-axes (wings), multiple floors and objects resting on other objects.
 ---
 
 # Level composition
@@ -30,12 +30,16 @@ spot in a list of numbers.
    equal angles (`360 / n`), one height, each turned to face the centre.
    Compute them in the axis frame, `(u, v) = centre + r * (sin a, cos a)`
    with `a = phase + i * 360 / n`, rather than typing each one.
-6. Asymmetry is allowed only on purpose. Tag the object with the reason
+6. Rooms with more than one floor, wings on their own axis, or objects
+   standing on other objects: tag `floor`, `subaxis` and `on` (see Tags and
+   [references/rules.md](references/rules.md)), and parent group members to
+   their sub-axis in the engine so a group moves as one.
+7. Asymmetry is allowed only on purpose. Tag the object with the reason
    (`asymmetric: "light comes from the window"`) so the audit leaves it alone
    and the reason is visible to the next person.
-7. Export the scene and run the audit (below). Fix every finding, by applying
+8. Export the scene and run the audit (below). Fix every finding, by applying
    `--fix` or by hand, then run it again until it reports zero findings.
-8. Look at two views before calling the layout done: a top-down orthographic
+9. Look at two views before calling the layout done: a top-down orthographic
    view with the axis drawn, and the player's eye view from the arrival
    point. Check the hero is centred in the second one.
 
@@ -71,8 +75,12 @@ object in the JSON):
 | `row: <id>` | Three or more objects in a straight, evenly spaced line |
 | `level: <id>` | Objects that share one height |
 | `ring: <id>` | Objects on one circle, evenly spaced, facing its centre |
-| `role: ring` | Marks a ring's centre (with the same `ring` id); optional `ring_radius`, `ring_count`, `ring_facing` (`in`, `out`, `none`) |
-| `asymmetric: <reason>` | Left out of symmetry rules on purpose |
+| `role: ring` | Marks a ring's centre (with the same `ring` id); optional `ring_radius`, `ring_count`, `ring_facing` (`in`, `out`, `none`), `ring_phase` (deg) or `ring_align` (another ring id) |
+| `floor: <id>` | Stands on that floor; a marker with `role: floor` and the same id sits at the floor height |
+| `role: subaxis` | Origin and direction of a sub-axis (a wing, a side room) |
+| `subaxis: <id>` | Placed in that sub-axis's frame; moves with it |
+| `on: <id>` | Rests on that object (which carries `top: <m>`); moves with it; `align: true` keeps it square to it |
+| `asymmetric: <reason>` | Left out of symmetry rules on purpose (its pair is not checked); add `free: true` to also skip grid and rotation |
 | `free: true` | No grid or rotation snapping (rubble, clutter) |
 | `grid: false` | No grid snapping only |
 | `interact: true` | Check standing reach height |
@@ -96,10 +104,12 @@ positions), and `scene.fixed.json` with corrected transforms. `--strict`
 exits with code 2 when there are findings, for CI.
 
 Checks, in the order the fix applies them: hero and axis objects on the axis
-and square to it; rows in line, evenly spaced, one height and one yaw; rings
-on one radius, evenly spaced, one height, facing the centre; height groups;
-mirror pairs; floor grid; rotation step (ring members are exempt from the
-last two). Advice that is not
+and square to it; objects on their floor; objects resting on their support
+and turned with it; rows in line, evenly spaced, one height and one yaw;
+rings on one radius, in phase, evenly spaced, one height, facing the centre;
+height groups; mirror pairs; floor grid; rotation step (ring members are
+exempt from the last two). Objects on a sub-axis are checked in its frame,
+and a fix to a sub-axis or a support carries everything on it. Advice that is not
 auto-fixed: row gaps that are not a multiple of the grid, hero outside the
 arrival view cone, arrival off the axis,
 interactive surfaces outside reach height, pairs without two members, rings

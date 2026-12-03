@@ -1,0 +1,2693 @@
+{
+  "format": "level-composition/1/report",
+  "source": "before.json",
+  "frame": "blender",
+  "settings": {
+    "grid_m": 0.25,
+    "rotation_step_deg": 15.0,
+    "tolerance_position_m": 0.01,
+    "tolerance_rotation_deg": 0.5,
+    "tolerance_spacing": 0.02
+  },
+  "objects": 157,
+  "finding_count": 39,
+  "counts": {
+    "off_axis": 4,
+    "not_square_to_axis": 2,
+    "off_floor": 4,
+    "off_support": 4,
+    "support_rotation": 1,
+    "row_misaligned": 2,
+    "uneven_spacing": 2,
+    "height_mismatch": 1,
+    "row_rotation_mismatch": 1,
+    "ring_off_radius": 1,
+    "ring_uneven_spacing": 2,
+    "ring_not_facing_centre": 3,
+    "ring_phase": 6,
+    "mirror_mismatch": 5,
+    "rotation_not_snapped": 1
+  },
+  "findings": [
+    {
+      "rule": "off_axis",
+      "object": "Orrery",
+      "name": "Orrery",
+      "severity": "error",
+      "message": "Orrery is 1.5 cm right of the focal axis",
+      "delta": {
+        "lateral_cm": -1.500467,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "off_axis",
+      "object": "Exit_Gate",
+      "name": "Exit_Gate",
+      "severity": "error",
+      "message": "Exit_Gate is 22.0 cm left of the focal axis",
+      "delta": {
+        "lateral_cm": 21.999199,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "not_square_to_axis",
+      "object": "Exit_Gate",
+      "name": "Exit_Gate",
+      "severity": "error",
+      "message": "Exit_Gate is turned 4.0 deg away from the axis",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -3.99999
+      }
+    },
+    {
+      "rule": "off_axis",
+      "object": "Meteorite_L",
+      "name": "Meteorite_L",
+      "severity": "error",
+      "message": "Meteorite_L is 10.0 cm right of the sub-axis of Wing_L",
+      "delta": {
+        "lateral_cm": -10.0001,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "not_square_to_axis",
+      "object": "Meteorite_L",
+      "name": "Meteorite_L",
+      "severity": "error",
+      "message": "Meteorite_L is turned 5.0 deg away from the sub-axis of Wing_L",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -4.999999
+      }
+    },
+    {
+      "rule": "off_axis",
+      "object": "Case_R_c2_r3",
+      "name": "Case_R_c2_r3",
+      "severity": "error",
+      "message": "Case_R_c2_r3 is 20.0 cm right of the sub-axis of Wing_R (1 attached object moves with it)",
+      "delta": {
+        "lateral_cm": -19.999937,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "carried": [
+        "Item_R_c2_r3"
+      ]
+    },
+    {
+      "rule": "off_floor",
+      "object": "Pedestal_O5",
+      "name": "Pedestal_O5",
+      "severity": "error",
+      "message": "Pedestal_O5 is sunk 3.0 cm into floor 'sunken' (-1.20 m) (1 attached object moves with it)",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 3.0,
+        "yaw_deg": 0.0
+      },
+      "carried": [
+        "Artifact_O5"
+      ]
+    },
+    {
+      "rule": "off_floor",
+      "object": "Mezz_Bench_L_front",
+      "name": "Mezz_Bench_L_front",
+      "severity": "error",
+      "message": "Mezz_Bench_L_front is 1.5 cm above floor 'mezzanine' (4.00 m)",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": -1.5,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "off_floor",
+      "object": "Telescope_2",
+      "name": "Telescope_2",
+      "severity": "error",
+      "message": "Telescope_2 is 12.0 cm above floor 'mezzanine' (4.00 m)",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": -12.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "off_floor",
+      "object": "Exit_Gate",
+      "name": "Exit_Gate",
+      "severity": "error",
+      "message": "Exit_Gate is 6.0 cm above floor 'entry' (0.00 m)",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": -6.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "off_support",
+      "object": "Artifact_O6",
+      "name": "Artifact_O6",
+      "severity": "error",
+      "message": "Artifact_O6 is 5.0 cm above the top of Pedestal_O6",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": -5.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "support_rotation",
+      "object": "Item_L_c2_r4",
+      "name": "Item_L_c2_r4",
+      "severity": "error",
+      "message": "Item_L_c2_r4 is turned 25.0 deg relative to Case_L_c2_r4",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -24.999995
+      }
+    },
+    {
+      "rule": "off_support",
+      "object": "Item_L_c3_r3",
+      "name": "Item_L_c3_r3",
+      "severity": "error",
+      "message": "Item_L_c3_r3 is 8.0 cm above the top of Case_L_c3_r3",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": -8.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "off_support",
+      "object": "Item_R_c1_r4",
+      "name": "Item_R_c1_r4",
+      "severity": "error",
+      "message": "Item_R_c1_r4 is 1.5 cm above the top of Case_R_c1_r4",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": -1.5,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "off_support",
+      "object": "Item_R_c2_r1",
+      "name": "Item_R_c2_r1",
+      "severity": "error",
+      "message": "Item_R_c2_r1 is sunk 3.0 cm into the top of Case_R_c2_r1",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 3.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "row_misaligned",
+      "object": "Column_L4",
+      "name": "Column_L4",
+      "severity": "error",
+      "message": "Column_L4 sits 18.0 cm out of line with row 'columns_L'",
+      "delta": {
+        "lateral_cm": -18.000062,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "uneven_spacing",
+      "object": "Lamp_L_low_3",
+      "name": "Lamp_L_low_3",
+      "severity": "error",
+      "message": "row 'lamps_L_low' gaps are [3.000, 3.350, 2.650, 3.000] m (worst 11.7% off the 3.000 m mean); Lamp_L_low_3 moved to even spacing",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": -35.000009,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "height_mismatch",
+      "object": "Lamp_R_high_2",
+      "name": "Lamp_R_high_2",
+      "severity": "error",
+      "message": "Lamp_R_high_2 is 225.0 cm lower than the rest of row 'lamps_R_high'",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 225.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "row_misaligned",
+      "object": "Case_L_c1_r2",
+      "name": "Case_L_c1_r2",
+      "severity": "error",
+      "message": "Case_L_c1_r2 sits 30.0 cm out of line with row 'c1' in Wing_L (1 attached object moves with it)",
+      "delta": {
+        "lateral_cm": 30.0001,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "carried": [
+        "Item_L_c1_r2"
+      ]
+    },
+    {
+      "rule": "row_rotation_mismatch",
+      "object": "Case_L_c3_r2",
+      "name": "Case_L_c3_r2",
+      "severity": "error",
+      "message": "Case_L_c3_r2 is turned 6.0 deg relative to row 'c3' in Wing_L (1 attached object moves with it)",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -6.000001
+      },
+      "carried": [
+        "Item_L_c3_r2"
+      ]
+    },
+    {
+      "rule": "uneven_spacing",
+      "object": "WLamp_L_L2",
+      "name": "WLamp_L_L2",
+      "severity": "error",
+      "message": "row 'wlamps_L' in Wing_L gaps are [3.800, 3.200] m (worst 8.6% off the 3.500 m mean); WLamp_L_L2 moved to even spacing",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": -29.9999,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "rule": "ring_off_radius",
+      "object": "Pedestal_O7",
+      "name": "Pedestal_O7",
+      "severity": "error",
+      "message": "Pedestal_O7 is 25.0 cm outside the 4.500 m radius of ring 'outer' (1 attached object moves with it)",
+      "delta": {
+        "lateral_cm": 12.500004,
+        "forward_cm": 21.650633,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "carried": [
+        "Artifact_O7"
+      ]
+    },
+    {
+      "rule": "ring_uneven_spacing",
+      "object": "Pedestal_O3",
+      "name": "Pedestal_O3",
+      "severity": "error",
+      "message": "ring 'outer' angular gaps are [30.0, 35.0, 25.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 28.8, 31.2] deg (should be 30); Pedestal_O3 is 5.0 deg off its slot (1 attached object moves with it)",
+      "delta": {
+        "lateral_cm": 1.712543,
+        "forward_cm": 39.220134,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "carried": [
+        "Artifact_O3"
+      ]
+    },
+    {
+      "rule": "ring_uneven_spacing",
+      "object": "Pedestal_O0",
+      "name": "Pedestal_O0",
+      "severity": "error",
+      "message": "ring 'outer' angular gaps are [30.0, 35.0, 25.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 30.0, 28.8, 31.2] deg (should be 30); Pedestal_O0 is -1.2 deg off its slot (1 attached object moves with it)",
+      "delta": {
+        "lateral_cm": 9.424187,
+        "forward_cm": 0.098769,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "carried": [
+        "Artifact_O0"
+      ]
+    },
+    {
+      "rule": "ring_not_facing_centre",
+      "object": "Pedestal_O3",
+      "name": "Pedestal_O3",
+      "severity": "error",
+      "message": "Pedestal_O3 is turned 5.0 deg away from facing the centre of ring 'outer' (1 attached object moves with it)",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": 5.000009
+      },
+      "carried": [
+        "Artifact_O3"
+      ]
+    },
+    {
+      "rule": "ring_not_facing_centre",
+      "object": "Pedestal_O9",
+      "name": "Pedestal_O9",
+      "severity": "error",
+      "message": "Pedestal_O9 is turned 10.0 deg away from facing the centre of ring 'outer' (1 attached object moves with it)",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -9.999991
+      },
+      "carried": [
+        "Artifact_O9"
+      ]
+    },
+    {
+      "rule": "ring_not_facing_centre",
+      "object": "Pedestal_O0",
+      "name": "Pedestal_O0",
+      "severity": "error",
+      "message": "Pedestal_O0 is turned 1.2 deg away from facing the centre of ring 'outer' (1 attached object moves with it)",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -1.199999
+      },
+      "carried": [
+        "Artifact_O0"
+      ]
+    },
+    {
+      "rule": "ring_phase",
+      "object": "Pedestal_I0",
+      "name": "Pedestal_I0",
+      "severity": "error",
+      "message": "ring 'inner' is turned 8.0 deg as a whole away from the slots of ring 'outer'; Pedestal_I0 moves along the ring with it",
+      "delta": {
+        "lateral_cm": -34.793272,
+        "forward_cm": 2.432967,
+        "up_cm": 0.0,
+        "yaw_deg": 8.000006
+      }
+    },
+    {
+      "rule": "ring_phase",
+      "object": "Pedestal_I1",
+      "name": "Pedestal_I1",
+      "severity": "error",
+      "message": "ring 'inner' is turned 8.0 deg as a whole away from the slots of ring 'outer'; Pedestal_I1 moves along the ring with it",
+      "delta": {
+        "lateral_cm": -15.289607,
+        "forward_cm": 31.348377,
+        "up_cm": 0.0,
+        "yaw_deg": 8.000006
+      }
+    },
+    {
+      "rule": "ring_phase",
+      "object": "Pedestal_I2",
+      "name": "Pedestal_I2",
+      "severity": "error",
+      "message": "ring 'inner' is turned 8.0 deg as a whole away from the slots of ring 'outer'; Pedestal_I2 moves along the ring with it",
+      "delta": {
+        "lateral_cm": 19.503684,
+        "forward_cm": 28.915385,
+        "up_cm": 0.0,
+        "yaw_deg": 8.000006
+      }
+    },
+    {
+      "rule": "ring_phase",
+      "object": "Pedestal_I3",
+      "name": "Pedestal_I3",
+      "severity": "error",
+      "message": "ring 'inner' is turned 8.0 deg as a whole away from the slots of ring 'outer'; Pedestal_I3 moves along the ring with it",
+      "delta": {
+        "lateral_cm": 34.793297,
+        "forward_cm": -2.432979,
+        "up_cm": 0.0,
+        "yaw_deg": 8.000006
+      }
+    },
+    {
+      "rule": "ring_phase",
+      "object": "Pedestal_I4",
+      "name": "Pedestal_I4",
+      "severity": "error",
+      "message": "ring 'inner' is turned 8.0 deg as a whole away from the slots of ring 'outer'; Pedestal_I4 moves along the ring with it",
+      "delta": {
+        "lateral_cm": 15.289607,
+        "forward_cm": -31.348377,
+        "up_cm": 0.0,
+        "yaw_deg": 8.000006
+      }
+    },
+    {
+      "rule": "ring_phase",
+      "object": "Pedestal_I5",
+      "name": "Pedestal_I5",
+      "severity": "error",
+      "message": "ring 'inner' is turned 8.0 deg as a whole away from the slots of ring 'outer'; Pedestal_I5 moves along the ring with it",
+      "delta": {
+        "lateral_cm": -19.503684,
+        "forward_cm": -28.915385,
+        "up_cm": 0.0,
+        "yaw_deg": 8.000006
+      }
+    },
+    {
+      "rule": "mirror_mismatch",
+      "object": "Mezz_Stairs_R",
+      "name": "Mezz_Stairs_R",
+      "severity": "error",
+      "message": "Mezz_Stairs_R does not mirror Mezz_Stairs_L across the axis",
+      "delta": {
+        "lateral_cm": -0.0009,
+        "forward_cm": 0.00035,
+        "up_cm": 0.0,
+        "yaw_deg": -0.799985
+      }
+    },
+    {
+      "rule": "mirror_mismatch",
+      "object": "Pit_Bench_R_front",
+      "name": "Pit_Bench_R_front",
+      "severity": "error",
+      "message": "Pit_Bench_R_front does not mirror Pit_Bench_L_front across the axis",
+      "delta": {
+        "lateral_cm": -10.00074,
+        "forward_cm": 0.000262,
+        "up_cm": 0.0,
+        "yaw_deg": 2.4e-05
+      }
+    },
+    {
+      "rule": "mirror_mismatch",
+      "object": "Statue_R1",
+      "name": "Statue_R1",
+      "severity": "error",
+      "message": "Statue_R1 does not mirror Statue_L1 across the axis",
+      "delta": {
+        "lateral_cm": -0.000175,
+        "forward_cm": -29.999908,
+        "up_cm": 0.0,
+        "yaw_deg": 1.5e-05
+      }
+    },
+    {
+      "rule": "mirror_mismatch",
+      "object": "Arch_R",
+      "name": "Arch_R",
+      "severity": "error",
+      "message": "Arch_R does not mirror Arch_L across the axis",
+      "delta": {
+        "lateral_cm": -12.001196,
+        "forward_cm": 0.00035,
+        "up_cm": 0.0,
+        "yaw_deg": 2.2e-05
+      }
+    },
+    {
+      "rule": "mirror_mismatch",
+      "object": "Wing_R",
+      "name": "Wing_R",
+      "severity": "error",
+      "message": "Wing_R does not mirror Wing_L across the axis (31 attached objects move with it)",
+      "delta": {
+        "lateral_cm": -58.465798,
+        "forward_cm": 30.131697,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      },
+      "carried": [
+        "Case_R_c1_r1",
+        "Case_R_c1_r2",
+        "Case_R_c1_r3",
+        "Case_R_c1_r4",
+        "Case_R_c2_r1",
+        "Case_R_c2_r2",
+        "Case_R_c2_r3",
+        "Case_R_c2_r4",
+        "Case_R_c3_r1",
+        "Case_R_c3_r2",
+        "Case_R_c3_r3",
+        "Case_R_c3_r4",
+        "WLamp_R_L1",
+        "WLamp_R_R1",
+        "WLamp_R_L2",
+        "WLamp_R_R2",
+        "WLamp_R_L3",
+        "WLamp_R_R3",
+        "Meteorite_R",
+        "Item_R_c1_r1",
+        "Item_R_c1_r2",
+        "Item_R_c1_r3",
+        "Item_R_c1_r4",
+        "Item_R_c2_r1",
+        "Item_R_c2_r2",
+        "Item_R_c2_r3",
+        "Item_R_c2_r4",
+        "Item_R_c3_r1",
+        "Item_R_c3_r2",
+        "Item_R_c3_r3",
+        "Item_R_c3_r4"
+      ]
+    },
+    {
+      "rule": "rotation_not_snapped",
+      "object": "Statue_R2",
+      "name": "Statue_R2",
+      "severity": "error",
+      "message": "Statue_R2 rotation is not on the 15 deg step",
+      "delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -0.799984
+      }
+    }
+  ],
+  "advice": [
+    {
+      "rule": "intentional_asymmetry",
+      "object": "Statue_L2",
+      "name": "Statue_L2",
+      "severity": "advice",
+      "message": "excluded from symmetry rules: broken statue, toppled on purpose for the story",
+      "delta": null
+    },
+    {
+      "rule": "intentional_asymmetry",
+      "object": "Reception_Desk",
+      "name": "Reception_Desk",
+      "severity": "advice",
+      "message": "excluded from symmetry rules: reception desk stands by the door on the right, on purpose",
+      "delta": null
+    }
+  ],
+  "suggested": [
+    {
+      "object": "Column_L4",
+      "name": "Column_L4",
+      "position": [
+        -3.330127,
+        3.160254,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        30.000008
+      ],
+      "from_position": [
+        -3.174242,
+        3.250254,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        30.000008
+      ],
+      "total_delta": {
+        "lateral_cm": -18.000062,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Lamp_L_low_3",
+      "name": "Lamp_L_low_3",
+      "position": [
+        -3.595671,
+        0.12019,
+        2.25
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -59.999995
+      ],
+      "from_position": [
+        -3.770671,
+        0.423299,
+        2.25
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -59.999995
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": -35.000009,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Lamp_R_high_2",
+      "name": "Lamp_R_high_2",
+      "position": [
+        9.595671,
+        4.272114,
+        4.5
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        120.000003
+      ],
+      "from_position": [
+        9.595671,
+        4.272114,
+        2.25
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        120.000003
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 225.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Statue_R1",
+      "name": "Statue_R1",
+      "position": [
+        6.131568,
+        2.272114,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        120.000018
+      ],
+      "from_position": [
+        5.98157,
+        2.531922,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        120.000003
+      ],
+      "total_delta": {
+        "lateral_cm": -0.000175,
+        "forward_cm": -29.999908,
+        "up_cm": 0.0,
+        "yaw_deg": 1.5e-05
+      }
+    },
+    {
+      "object": "Statue_R2",
+      "name": "Statue_R2",
+      "position": [
+        2.63157,
+        8.334292,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        120.000012
+      ],
+      "from_position": [
+        2.63157,
+        8.334292,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        120.799996
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -0.799984
+      }
+    },
+    {
+      "object": "Orrery",
+      "name": "Orrery",
+      "position": [
+        -7.000004,
+        19.516658,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        30.000008
+      ],
+      "from_position": [
+        -6.98701,
+        19.52416,
+        -1.2
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        30.000008
+      ],
+      "total_delta": {
+        "lateral_cm": -1.500467,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Pedestal_O0",
+      "name": "Pedestal_O0",
+      "position": [
+        -9.25,
+        23.413775,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -150.0
+      ],
+      "from_position": [
+        -9.331122,
+        23.365799,
+        -1.2
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -148.800001
+      ],
+      "total_delta": {
+        "lateral_cm": 9.424187,
+        "forward_cm": 0.098769,
+        "up_cm": 0.0,
+        "yaw_deg": -1.199999
+      }
+    },
+    {
+      "object": "Artifact_O0",
+      "name": "Artifact_O0",
+      "position": [
+        -9.25,
+        23.413775,
+        -0.1
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -150.0
+      ],
+      "from_position": [
+        -9.331122,
+        23.365799,
+        -0.1
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -148.800001
+      ],
+      "total_delta": {
+        "lateral_cm": 9.424187,
+        "forward_cm": 0.098769,
+        "up_cm": 0.0,
+        "yaw_deg": -1.199999
+      }
+    },
+    {
+      "object": "Pedestal_O3",
+      "name": "Pedestal_O3",
+      "position": [
+        -3.102886,
+        21.766661,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        120.0
+      ],
+      "from_position": [
+        -2.921616,
+        21.418442,
+        -1.2
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        114.999991
+      ],
+      "total_delta": {
+        "lateral_cm": 1.712543,
+        "forward_cm": 39.220134,
+        "up_cm": 0.0,
+        "yaw_deg": 5.000009
+      }
+    },
+    {
+      "object": "Artifact_O3",
+      "name": "Artifact_O3",
+      "position": [
+        -3.102886,
+        21.766661,
+        -0.1
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        120.0
+      ],
+      "from_position": [
+        -2.921616,
+        21.418442,
+        -0.1
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        114.999991
+      ],
+      "total_delta": {
+        "lateral_cm": 1.712543,
+        "forward_cm": 39.220134,
+        "up_cm": 0.0,
+        "yaw_deg": 5.000009
+      }
+    },
+    {
+      "object": "Pedestal_O5",
+      "name": "Pedestal_O5",
+      "position": [
+        -3.102886,
+        17.266661,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        59.999995
+      ],
+      "from_position": [
+        -3.102886,
+        17.266661,
+        -1.23
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        59.999995
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 3.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Artifact_O5",
+      "name": "Artifact_O5",
+      "position": [
+        -3.102886,
+        17.266661,
+        -0.1
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        59.999995
+      ],
+      "from_position": [
+        -3.102886,
+        17.266661,
+        -0.13
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        59.999995
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 3.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Artifact_O6",
+      "name": "Artifact_O6",
+      "position": [
+        -4.75,
+        15.619545,
+        -0.1
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        30.000008
+      ],
+      "from_position": [
+        -4.75,
+        15.619545,
+        -0.05
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        30.000008
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": -5.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Pedestal_O7",
+      "name": "Pedestal_O7",
+      "position": [
+        -7.0,
+        15.016661,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "from_position": [
+        -7.0,
+        14.766661,
+        -1.2
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "total_delta": {
+        "lateral_cm": 12.500004,
+        "forward_cm": 21.650633,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Artifact_O7",
+      "name": "Artifact_O7",
+      "position": [
+        -7.0,
+        15.016661,
+        -0.1
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "from_position": [
+        -7.0,
+        14.766661,
+        -0.1
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "total_delta": {
+        "lateral_cm": 12.500004,
+        "forward_cm": 21.650633,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Pedestal_O9",
+      "name": "Pedestal_O9",
+      "position": [
+        -10.897114,
+        17.266661,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -59.999998
+      ],
+      "from_position": [
+        -10.897114,
+        17.266661,
+        -1.2
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -50.000007
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -9.999991
+      }
+    },
+    {
+      "object": "Artifact_O9",
+      "name": "Artifact_O9",
+      "position": [
+        -10.897114,
+        17.266661,
+        -0.1
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -59.999998
+      ],
+      "from_position": [
+        -10.897114,
+        17.266661,
+        -0.1
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -50.000007
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -9.999991
+      }
+    },
+    {
+      "object": "Pedestal_I0",
+      "name": "Pedestal_I0",
+      "position": [
+        -8.25,
+        21.681722,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -150.000001
+      ],
+      "from_position": [
+        -7.936517,
+        21.834618,
+        -1.2
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -158.000007
+      ],
+      "total_delta": {
+        "lateral_cm": -34.793272,
+        "forward_cm": 2.432967,
+        "up_cm": 0.0,
+        "yaw_deg": 8.000006
+      }
+    },
+    {
+      "object": "Pedestal_I1",
+      "name": "Pedestal_I1",
+      "position": [
+        -5.75,
+        21.681724,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        150.000008
+      ],
+      "from_position": [
+        -5.460846,
+        21.486687,
+        -1.2
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        142.000002
+      ],
+      "total_delta": {
+        "lateral_cm": -15.289607,
+        "forward_cm": 31.348377,
+        "up_cm": 0.0,
+        "yaw_deg": 8.000006
+      }
+    },
+    {
+      "object": "Pedestal_I2",
+      "name": "Pedestal_I2",
+      "position": [
+        -4.5,
+        19.516661,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        90.000006
+      ],
+      "from_position": [
+        -4.52433,
+        19.168728,
+        -1.2
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        82.0
+      ],
+      "total_delta": {
+        "lateral_cm": 19.503684,
+        "forward_cm": 28.915385,
+        "up_cm": 0.0,
+        "yaw_deg": 8.000006
+      }
+    },
+    {
+      "object": "Pedestal_I3",
+      "name": "Pedestal_I3",
+      "position": [
+        -5.749999,
+        17.351598,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        30.000009
+      ],
+      "from_position": [
+        -6.063483,
+        17.198702,
+        -1.2
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        22.000003
+      ],
+      "total_delta": {
+        "lateral_cm": 34.793297,
+        "forward_cm": -2.432979,
+        "up_cm": 0.0,
+        "yaw_deg": 8.000006
+      }
+    },
+    {
+      "object": "Pedestal_I4",
+      "name": "Pedestal_I4",
+      "position": [
+        -8.25,
+        17.351598,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999994
+      ],
+      "from_position": [
+        -8.539154,
+        17.546635,
+        -1.2
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -38.0
+      ],
+      "total_delta": {
+        "lateral_cm": 15.289607,
+        "forward_cm": -31.348377,
+        "up_cm": 0.0,
+        "yaw_deg": 8.000006
+      }
+    },
+    {
+      "object": "Pedestal_I5",
+      "name": "Pedestal_I5",
+      "position": [
+        -9.5,
+        19.516661,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -89.999985
+      ],
+      "from_position": [
+        -9.47567,
+        19.864594,
+        -1.2
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -97.999991
+      ],
+      "total_delta": {
+        "lateral_cm": -19.503684,
+        "forward_cm": -28.915385,
+        "up_cm": 0.0,
+        "yaw_deg": 8.000006
+      }
+    },
+    {
+      "object": "Pit_Bench_R_front",
+      "name": "Pit_Bench_R_front",
+      "position": [
+        -0.852893,
+        17.869543,
+        -1.2
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        75.000023
+      ],
+      "from_position": [
+        -0.766283,
+        17.919544,
+        -1.2
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        74.999999
+      ],
+      "total_delta": {
+        "lateral_cm": -10.00074,
+        "forward_cm": 0.000262,
+        "up_cm": 0.0,
+        "yaw_deg": 2.4e-05
+      }
+    },
+    {
+      "object": "Mezz_Bench_L_front",
+      "name": "Mezz_Bench_L_front",
+      "position": [
+        -7.13814,
+        8.755925,
+        4.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "from_position": [
+        -7.13814,
+        8.755925,
+        4.015
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": -1.5,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Mezz_Stairs_R",
+      "name": "Mezz_Stairs_R",
+      "position": [
+        4.093256,
+        21.302558,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        30.000015
+      ],
+      "from_position": [
+        4.093266,
+        21.302559,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        30.8
+      ],
+      "total_delta": {
+        "lateral_cm": -0.0009,
+        "forward_cm": 0.00035,
+        "up_cm": 0.0,
+        "yaw_deg": -0.799985
+      }
+    },
+    {
+      "object": "Telescope_2",
+      "name": "Telescope_2",
+      "position": [
+        3.75,
+        19.516661,
+        4.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -90.000009
+      ],
+      "from_position": [
+        3.75,
+        19.516661,
+        4.12
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -90.000009
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": -12.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Exit_Gate",
+      "name": "Exit_Gate",
+      "position": [
+        -13.000006,
+        29.908961,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        30.000012
+      ],
+      "from_position": [
+        -13.190525,
+        29.798965,
+        0.06
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        34.000002
+      ],
+      "total_delta": {
+        "lateral_cm": 21.999199,
+        "forward_cm": 0.0,
+        "up_cm": -6.0,
+        "yaw_deg": -3.99999
+      }
+    },
+    {
+      "object": "Case_L_c1_r2",
+      "name": "Case_L_c1_r2",
+      "position": [
+        -24.593266,
+        17.462812,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        90.000009
+      ],
+      "from_position": [
+        -24.593266,
+        17.162811,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        90.000009
+      ],
+      "total_delta": {
+        "lateral_cm": 15.000051,
+        "forward_cm": 25.980848,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Item_L_c1_r2",
+      "name": "Item_L_c1_r2",
+      "position": [
+        -24.593266,
+        17.462812,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        90.000009
+      ],
+      "from_position": [
+        -24.593266,
+        17.162811,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        90.000009
+      ],
+      "total_delta": {
+        "lateral_cm": 15.000051,
+        "forward_cm": 25.980848,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Item_L_c2_r4",
+      "name": "Item_L_c2_r4",
+      "position": [
+        -29.593266,
+        19.462812,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        90.000009
+      ],
+      "from_position": [
+        -29.593266,
+        19.462812,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        115.000004
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -24.999995
+      }
+    },
+    {
+      "object": "Case_L_c3_r2",
+      "name": "Case_L_c3_r2",
+      "position": [
+        -24.593266,
+        21.462812,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        90.000009
+      ],
+      "from_position": [
+        -24.593266,
+        21.462812,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        96.00001
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -6.000001
+      }
+    },
+    {
+      "object": "Item_L_c3_r2",
+      "name": "Item_L_c3_r2",
+      "position": [
+        -24.593266,
+        21.462812,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        90.000009
+      ],
+      "from_position": [
+        -24.593266,
+        21.462812,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        96.00001
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": 0.0,
+        "yaw_deg": -6.000001
+      }
+    },
+    {
+      "object": "Item_L_c3_r3",
+      "name": "Item_L_c3_r3",
+      "position": [
+        -27.093266,
+        21.462812,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        90.000009
+      ],
+      "from_position": [
+        -27.093266,
+        21.462812,
+        0.98
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        90.000009
+      ],
+      "total_delta": {
+        "lateral_cm": 0.0,
+        "forward_cm": 0.0,
+        "up_cm": -8.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "WLamp_L_L2",
+      "name": "WLamp_L_L2",
+      "position": [
+        -25.593266,
+        15.462812,
+        2.25
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        1e-06
+      ],
+      "from_position": [
+        -25.893265,
+        15.462812,
+        2.25
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        1e-06
+      ],
+      "total_delta": {
+        "lateral_cm": 25.980675,
+        "forward_cm": -14.999951,
+        "up_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    },
+    {
+      "object": "Meteorite_L",
+      "name": "Meteorite_L",
+      "position": [
+        -31.843266,
+        19.46281,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        90.000009
+      ],
+      "from_position": [
+        -31.843266,
+        19.562811,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        95.000008
+      ],
+      "total_delta": {
+        "lateral_cm": -5.000051,
+        "forward_cm": -8.660341,
+        "up_cm": 0.0,
+        "yaw_deg": -4.999999
+      }
+    },
+    {
+      "object": "Arch_R",
+      "name": "Arch_R",
+      "position": [
+        -0.906746,
+        29.962809,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        -0.802811,
+        30.022812,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -30.000008
+      ],
+      "total_delta": {
+        "lateral_cm": -12.001196,
+        "forward_cm": 0.00035,
+        "up_cm": 0.0,
+        "yaw_deg": 2.2e-05
+      }
+    },
+    {
+      "object": "Wing_R",
+      "name": "Wing_R",
+      "position": [
+        -0.906746,
+        29.962809,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        -0.249759,
+        29.99419,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -58.465798,
+        "forward_cm": 30.131697,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Case_R_c1_r1",
+      "name": "Case_R_c1_r1",
+      "position": [
+        -1.138798,
+        33.560886,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        -0.6698,
+        33.575191,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -41.331655,
+        "forward_cm": 22.211003,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Item_R_c1_r1",
+      "name": "Item_R_c1_r1",
+      "position": [
+        -1.138798,
+        33.560886,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        -0.6698,
+        33.575191,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -41.331655,
+        "forward_cm": 22.211003,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Case_R_c1_r2",
+      "name": "Case_R_c1_r2",
+      "position": [
+        0.111201,
+        35.72595,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        0.465176,
+        35.802708,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -34.492988,
+        "forward_cm": 11.051318,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Item_R_c1_r2",
+      "name": "Item_R_c1_r2",
+      "position": [
+        0.111201,
+        35.72595,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        0.465176,
+        35.802708,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -34.492988,
+        "forward_cm": 11.051318,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Case_R_c1_r3",
+      "name": "Case_R_c1_r3",
+      "position": [
+        1.3612,
+        37.891014,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        1.600152,
+        38.030224,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -27.654326,
+        "forward_cm": -0.108364,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Item_R_c1_r3",
+      "name": "Item_R_c1_r3",
+      "position": [
+        1.3612,
+        37.891014,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        1.600152,
+        38.030224,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -27.654326,
+        "forward_cm": -0.108364,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Case_R_c1_r4",
+      "name": "Case_R_c1_r4",
+      "position": [
+        2.6112,
+        40.056077,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        2.735129,
+        40.25774,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -20.815667,
+        "forward_cm": -11.26805,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Item_R_c1_r4",
+      "name": "Item_R_c1_r4",
+      "position": [
+        2.6112,
+        40.056077,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        2.735129,
+        40.25774,
+        0.915
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -20.815667,
+        "forward_cm": -11.26805,
+        "up_cm": -1.5,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Case_R_c2_r1",
+      "name": "Case_R_c2_r1",
+      "position": [
+        0.593253,
+        32.560886,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        1.112213,
+        32.66721,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -50.259402,
+        "forward_cm": 16.740073,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Item_R_c2_r1",
+      "name": "Item_R_c2_r1",
+      "position": [
+        0.593253,
+        32.560886,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        1.112213,
+        32.66721,
+        0.87
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -50.259402,
+        "forward_cm": 16.740073,
+        "up_cm": 3.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Case_R_c2_r2",
+      "name": "Case_R_c2_r2",
+      "position": [
+        1.843252,
+        34.72595,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        2.247189,
+        34.894726,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -43.42074,
+        "forward_cm": 5.580391,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Item_R_c2_r2",
+      "name": "Item_R_c2_r2",
+      "position": [
+        1.843252,
+        34.72595,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        2.247189,
+        34.894726,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -43.42074,
+        "forward_cm": 5.580391,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Case_R_c2_r3",
+      "name": "Case_R_c2_r3",
+      "position": [
+        3.093253,
+        36.891014,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        3.560367,
+        37.031445,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -47.474819,
+        "forward_cm": 11.194063,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Item_R_c2_r3",
+      "name": "Item_R_c2_r3",
+      "position": [
+        3.093253,
+        36.891014,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        3.560367,
+        37.031445,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -47.474819,
+        "forward_cm": 11.194063,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Case_R_c2_r4",
+      "name": "Case_R_c2_r4",
+      "position": [
+        4.343251,
+        39.056077,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        4.517142,
+        39.349758,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -29.743419,
+        "forward_cm": -16.738978,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Item_R_c2_r4",
+      "name": "Item_R_c2_r4",
+      "position": [
+        4.343251,
+        39.056077,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        4.517142,
+        39.349758,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -29.743419,
+        "forward_cm": -16.738978,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Case_R_c3_r1",
+      "name": "Case_R_c3_r1",
+      "position": [
+        2.325305,
+        31.560886,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        2.894226,
+        31.759228,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -59.187154,
+        "forward_cm": 11.269146,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Item_R_c3_r1",
+      "name": "Item_R_c3_r1",
+      "position": [
+        2.325305,
+        31.560886,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        2.894226,
+        31.759228,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -59.187154,
+        "forward_cm": 11.269146,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Case_R_c3_r2",
+      "name": "Case_R_c3_r2",
+      "position": [
+        3.575303,
+        33.725949,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        4.029202,
+        33.986744,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -52.348492,
+        "forward_cm": 0.109464,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Item_R_c3_r2",
+      "name": "Item_R_c3_r2",
+      "position": [
+        3.575303,
+        33.725949,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        4.029202,
+        33.986744,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -52.348492,
+        "forward_cm": 0.109464,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Case_R_c3_r3",
+      "name": "Case_R_c3_r3",
+      "position": [
+        4.825302,
+        35.891013,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        5.164178,
+        36.21426,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -45.509829,
+        "forward_cm": -11.050218,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Item_R_c3_r3",
+      "name": "Item_R_c3_r3",
+      "position": [
+        4.825302,
+        35.891013,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        5.164178,
+        36.21426,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -45.509829,
+        "forward_cm": -11.050218,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Case_R_c3_r4",
+      "name": "Case_R_c3_r4",
+      "position": [
+        6.075302,
+        38.056077,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        6.299155,
+        38.441776,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -38.67117,
+        "forward_cm": -22.209905,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Item_R_c3_r4",
+      "name": "Item_R_c3_r4",
+      "position": [
+        6.075302,
+        38.056077,
+        0.9
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        6.299155,
+        38.441776,
+        0.9
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -38.67117,
+        "forward_cm": -22.209905,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "WLamp_R_L1",
+      "name": "WLamp_R_L1",
+      "position": [
+        -2.870849,
+        34.560883,
+        2.25
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -119.999987
+      ],
+      "from_position": [
+        -2.451813,
+        34.48317,
+        2.25
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -117.000007
+      ],
+      "total_delta": {
+        "lateral_cm": -32.403917,
+        "forward_cm": 27.681939,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "WLamp_R_R1",
+      "name": "WLamp_R_R1",
+      "position": [
+        4.057356,
+        30.560887,
+        2.25
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        60.000018
+      ],
+      "from_position": [
+        4.676239,
+        30.851248,
+        2.25
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        62.999998
+      ],
+      "total_delta": {
+        "lateral_cm": -68.114896,
+        "forward_cm": 5.798213,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "WLamp_R_L2",
+      "name": "WLamp_R_L2",
+      "position": [
+        -1.12085,
+        37.591972,
+        2.25
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -119.999987
+      ],
+      "from_position": [
+        -0.862846,
+        37.601692,
+        2.25
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -117.000007
+      ],
+      "total_delta": {
+        "lateral_cm": -22.829793,
+        "forward_cm": 12.058382,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "WLamp_R_R2",
+      "name": "WLamp_R_R2",
+      "position": [
+        5.807354,
+        33.591975,
+        2.25
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        60.000018
+      ],
+      "from_position": [
+        6.265205,
+        33.969769,
+        2.25
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        62.999998
+      ],
+      "total_delta": {
+        "lateral_cm": -58.540774,
+        "forward_cm": -9.825336,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "WLamp_R_L3",
+      "name": "WLamp_R_L3",
+      "position": [
+        0.629148,
+        40.623061,
+        2.25
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -119.999987
+      ],
+      "from_position": [
+        0.72612,
+        40.720215,
+        2.25
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -117.000007
+      ],
+      "total_delta": {
+        "lateral_cm": -13.255663,
+        "forward_cm": -3.565173,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "WLamp_R_R3",
+      "name": "WLamp_R_R3",
+      "position": [
+        7.557354,
+        36.623068,
+        2.25
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        60.000018
+      ],
+      "from_position": [
+        7.854173,
+        37.088295,
+        2.25
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        62.999998
+      ],
+      "total_delta": {
+        "lateral_cm": -48.966636,
+        "forward_cm": -25.448908,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    },
+    {
+      "object": "Meteorite_R",
+      "name": "Meteorite_R",
+      "position": [
+        5.46825,
+        41.004635,
+        0.0
+      ],
+      "rotation": [
+        0.0,
+        0.0,
+        -29.999986
+      ],
+      "from_position": [
+        5.53862,
+        41.354523,
+        0.0
+      ],
+      "from_rotation": [
+        0.0,
+        0.0,
+        -27.000006
+      ],
+      "total_delta": {
+        "lateral_cm": -23.588619,
+        "forward_cm": -26.782691,
+        "up_cm": 0.0,
+        "yaw_deg": -2.99998
+      }
+    }
+  ]
+}
